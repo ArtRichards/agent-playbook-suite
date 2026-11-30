@@ -196,7 +196,7 @@ resolved `{docs_root}`; use `docs index .` and `docs check .`. Preserve the
 active row's semantic slug, Order, State,
 dependencies, and Notes. Append the implementation log's next numbered
 `Step 0 review-pass-NNN` entry with the Claude, GPT, and product-use slots set
-to `pending`.
+to `pending`, and its `full-gate` field `pending`.
 Return its exact ledger location as the qualified implementation-log path plus
 the unique heading anchor; do not return a general Step 0 section. Confirm
 `docs check .` and the project checks are clean, then create a review-ready
@@ -237,7 +237,10 @@ TASTE TRIAGE DECISIONS:
 OPERATOR ANSWERS:
 {operator_answers}
 
-Run the selected checks and docs lifecycle/check commands. Create a
+Run the selected checks and docs lifecycle/check commands. Step 0 normally
+changes only workflow documents: record the pass's `full-gate` field as `not
+required` with that reason. If a correction changes a gate input, run the full
+gate once after all corrections and record its result and commit. Create a
 review-resolution checkpoint commit without bypassing hooks, without running
 `sync-and-commit`, and without pushing. Return the correcting commit and
 evidence for every fixed or disproven blocker, whether the correction meets a
@@ -266,9 +269,10 @@ Perform the approved contract and test rework. Record its checkpoint SHAs,
 changed clauses, and corrected RED evidence in the current contract-rework
 entry. When that evidence is durable, mark the entry closed and append the next
 uniquely headed `Step 1 review-pass-NNN` entry. Its predecessor is the closed
-contract-rework entry; initialize fresh Claude and GPT slots as `pending` and
-freeze a fresh packet. A targeted re-review belonging to the earlier pass does
-not count as this new full review pass.
+contract-rework entry; initialize fresh Claude, GPT, and product-use slots and
+the `full-gate` field as `pending` and freeze a fresh packet. A targeted
+re-review belonging to the earlier pass does not count as this new full
+review pass.
 
 Return the exact new review-pass location and its predecessor location with the
 base SHA, review-ready `HEAD` SHA, checks, and clean-tree confirmation. All
@@ -341,9 +345,19 @@ ALSO produce a dedicated "QUALITY PLAN" section:
   - Taste anchors:
   - Fast PR commands:
   - Deep/nightly/release commands:
+  - Step check (command, or how affected tests are selected, and its budget):
+  - Full-gate and deep-gate run times, gate inputs, and snapshot command:
+  - Isolation class of new tests that are not independent:
+  - Browser check (user-interface milestones; tooling, or `not configured`):
   - Human approval triggers:
 
 Quality-plan rules:
+  - Take the step check, run times, gate inputs, snapshot command, and
+    browser tooling from the project's test strategy and runbook. Where the
+    project names none, plan the smallest equivalent under the shared quality
+    model's Gate run time and concurrency section and say it is derived. Do
+    not plan new runner or browser infrastructure inside this milestone
+    unless its Deliverables call for it; record the need as a follow-up.
   - Select the smallest useful gate set for the milestone's risk. Mark gates
     `not selected` or `not configured` rather than inventing property,
     mutation, fuzz, benchmark, or security work for low-risk changes.
@@ -531,6 +545,10 @@ Rules:
     and amendment provenance out of display names. When useful, place it in
     the milestone Decisions section, test matrix, or a nearby resolvable
     comment or doc; no reference syntax is required.
+  - Write every new or actively modified test to be parallel-safe: a free
+    port, its own temporary directory and data, no dependence on test order
+    or on state another test left, and nothing left running. Fix a test that
+    fails only beside others at its isolation; never retry it to green.
   - Do not introduce a new dependency, a hand-rolled equivalent of an
     in-project library, or a pattern outside the taste anchors without
     logging the decision.
@@ -546,9 +564,37 @@ IMPLEMENT phases {phase_range} of the 10-phase TDD cycle, in order. For each:
   - Keep the selected product tests and explicit checks in the state the phase expects
     (meaningful RED for new/corrected behavior or adequate GREEN for a pure
     refactor at Phase 4; fully GREEN by phase 8).
-  - After each patch or coherent implementation step, run the configured gate
-    for the current phase and risk level. Stop on abnormalities; do not
-    continue accumulating changes after a failed gate.
+  - After each patch or coherent implementation step, run the STEP CHECK, not
+    the full gate: the tests affected by the change, the project's fast
+    subset, and lint and typecheck, as concurrent commands. Use the QUALITY
+    PLAN's step-check command; when affected tests cannot be determined with
+    confidence, widen the selection. Stop on abnormalities; do not continue
+    accumulating changes after a failed step check.
+  - Never wait for the full gate between implementation steps. Where the
+    project has a snapshot command, start the full gate in the background on
+    a snapshot of the step's commit and keep working, with one run in flight
+    at a time: when it finishes, start the next on the latest commit. A red
+    result stops new changes until its cause is fixed. Without a snapshot
+    command, skip background runs.
+  - The full gate must be GREEN once at Phase 8, on the phase's commit, before
+    Phase 9 starts; that run is yours and you wait for it. At Phase 4 run the
+    focused baseline yourself; the full-gate result for the review-ready
+    `HEAD` is the conductor's to start beside the reviews.
+    Start a selected deep gate beside the Phase 8 full gate when the two
+    share no exclusive resource. Run the gate's independent commands at the
+    same time and keep each command's output, exit status, duration, and
+    commit separately.
+  - Reuse a full or deep result while no gate input has changed since its
+    commit (shared quality model, Result reuse): a commit that changes only
+    workflow documents reuses the product result and runs only `docs check`.
+    Say in the log that a result is reused and name its commit. Apply all
+    corrections before a rerun; do not rerun a gate after each fix.
+  - For a milestone that owns a page or screen, you may open the built page
+    in the project's headless browser while implementing and look at a
+    screenshot. Run the acceptance browser check at Phase 9 as the shared
+    quality model's Browser checks section defines it. Use the tooling the
+    project or host already has; if there is none, record `not configured`
+    with the blocker and do not install one.
   - Update the milestone log's phase entry and the {project_path}status.md
     narrative as required. Keep the tracker row `active`; only Step 3 may
     mark it `complete` or archive its artifact set.
@@ -570,7 +616,8 @@ labeled hypothetical, an evidence-backed recommendation or `no strong
 recommendation`, and the exact operator question.
 
 Append the implementation log's next numbered `review-pass` entry for
-{step_name}, with the Claude, GPT, and product-use slots set to `pending`. If
+{step_name}, with the Claude, GPT, and product-use slots set to `pending`
+and its `full-gate` field `pending`. If
 this is Step 1
 contract-change recovery, first follow the contract-rework ledger sequence
 handoff: the immediately preceding entry must be its newly closed
@@ -578,11 +625,17 @@ handoff: the immediately preceding entry must be its newly closed
 pass location as the qualified implementation-log path plus its unique heading
 anchor. Run the docs lifecycle/check commands
 and commit that review-ready state without bypassing hooks. DO NOT run
-sync-and-commit and do not push. Stop after the audit and return: phases done,
-commits made, audit findings + fixes, items needing an operator decision, test
-and quality-gate status, the exact branch-base SHA and review-ready `HEAD` SHA,
-and a clean-tree confirmation. You will be resumed to handle the isolated step
-reviews before sync-and-commit.
+sync-and-commit and do not push. The review-ready `HEAD` needs a GREEN step
+check (in Step 1, the baseline's expected state). Do not wait for a fresh full
+gate on that `HEAD`: the conductor starts it beside the reviews unless one of
+your results still applies. Stop after the audit and return: phases done,
+commits made, audit findings + fixes, items needing an operator decision, the
+step-check result on the review-ready `HEAD`, the latest full-gate and
+deep-gate results with the commit each ran on and whether any gate input
+changed since, measured run times, the browser-check result and screenshot
+location when the milestone owns a page or screen, the exact branch-base SHA
+and review-ready `HEAD` SHA, and a clean-tree confirmation. You will be
+resumed to handle the isolated step reviews before sync-and-commit.
 
 If you cannot reach the selected test state (e.g. GREEN at phase 8), STOP and
 return a `BLOCKER DOSSIER` containing: failed contract clause or gate, minimal
@@ -602,11 +655,13 @@ internal decision packet required above; do not return a bare question.
 ```
 
 Resume message (SendMessage to the same implementation agent after all three
-review slots are terminal):
+review slots are terminal and the full gate on the review `HEAD` has finished
+or been reused):
 
 ```
 The isolated step reviews are terminal for the exact current pass at
-`{review_ledger_location}`. Apply every reconciled blocker
+`{review_ledger_location}`, and the full gate for its review `HEAD` has
+finished. Apply every reconciled blocker
 disposition and accepted should-fix below; non-taste nits remain at your
 discretion. Preserve every prior sequence entry and each source finding id;
 update only this current pass with the frozen packet,
@@ -618,6 +673,17 @@ REVIEW PACKET:
 
 PROVIDER ATTEMPTS:
 {review_attempts}
+
+FULL GATE ON THE REVIEW HEAD (commands, commit, per-command result and
+duration; `reused` names the earlier gate commit; a red command includes its
+captured output):
+{gate_result}
+
+A red gate command is a blocker with source id `gate-B<n>`. Diagnose it
+against the contract before changing anything, fix the cause, and record it
+in the ledger like any other blocker. In Step 1 the test command is red by
+design: confirm that its failures are exactly the intended RED set for the
+intended reason and record that; any other failure is a `gate-B<n>` blocker.
 
 RECONCILED FINDINGS AND BLOCKER DISPOSITIONS:
 {review_findings}
@@ -634,7 +700,13 @@ TASTE TRIAGE DECISIONS (conductor/operator — binding):
 OPERATOR ANSWERS:
 {operator_answers}
 
-Run the selected tests and quality gates after applying the decisions. Change
+Apply all of the decisions first, running the step check as you go. Then make
+sure a full-gate result applies to the correcting commit: if the corrections
+changed any gate input, run the full gate once, with its independent commands
+at the same time; if they changed only workflow documents, reuse the result
+above and say so. Rerun a selected deep gate only when its inputs changed.
+Record the result that applies, with its commit, in this pass's `full-gate`
+field. Change
 to the resolved `{docs_root}` before docs lifecycle commands, then use
 `docs index .` and `docs check .`. Create a review-resolution checkpoint commit without
 bypassing hooks, without running `sync-and-commit`, and without pushing. Return
@@ -666,9 +738,13 @@ Step section. Verify its predecessor chain is unbroken and all earlier entries
 and frozen packets remain preserved. Then verify that the Claude, GPT, and
 product-use slots for the original frozen packet are terminal, at least one
 technical review returned, the product-use review returned, every
-reviewer-labeled blocker has a completed disposition with evidence, every
+reviewer-labeled blocker and every `gate-B<n>` blocker has a completed
+disposition with evidence, every
 taste finding and technical-overfit entry is fixed or waived with a reason,
-and every required re-review is complete.
+every required re-review is complete, and the pass's `full-gate` field names
+a GREEN result (in Step 1, the confirmed `baseline`) that applies to the
+current `HEAD` under the shared quality model's reuse rule, or `not required`
+because the step changed no gate input.
 
 For each fixed blocker, write the correcting checkpoint hash returned by the
 prior resume into the ledger now that the hash is known. A commit is never
@@ -729,7 +805,8 @@ The branch may move later; do not substitute its current tip for
 isolated from the other reviewers. Do not seek, infer, or use another review's
 findings.
 
-This exact current pass's reviewer slots are intentionally `pending` in
+This exact current pass's reviewer slots and `full-gate` field are
+intentionally `pending` in
 the pre-review commit. The conductor records their outcomes after the isolated
 reviews return; do not inspect an earlier pass as though it were current, and
 do not report the pending state itself as a defect.
@@ -757,8 +834,13 @@ Assess:
     nobody consumes) are minimality findings for the Taste section.
   - Anything the writer likely rationalized or has a blind spot on.
 
-You may run the tests and quality gate to confirm state, and may use the
-project's `/code-review` skill. Do NOT edit code or docs — review only.
+You may run focused tests or the step check to confirm state, and may use the
+project's `/code-review` skill. Do not run the full or deep gate: the
+conductor's run on {review_sha} is the gate evidence, and the other reviewers
+are working beside you on the same host. The packet lists that run as a
+result or as `running`; a `running` gate is not a defect, and its result is
+joined at reconciliation. Do NOT edit code or docs — review only, and leave
+the working tree as you found it.
 
 Return structured output with these exact sections:
 
@@ -881,8 +963,9 @@ Review the exact frozen state at {review_sha}; the change under review is
 `git diff {base_sha}...{review_sha}`. The branch may move later; do not
 substitute its current tip for `{review_sha}` and do not incorporate
 uncommitted or later work. You are isolated from the other reviewers. Do not
-seek, infer, or use another review's findings. This pass's reviewer slots are
-intentionally `pending` in the pre-review commit; do not report that as a
+seek, infer, or use another review's findings. This pass's reviewer slots and
+`full-gate` field are intentionally `pending` in the pre-review commit; do not
+report that as a
 defect.
 
 USE CASES
@@ -936,7 +1019,10 @@ RULES FOR FINDINGS
     defaulting, or renaming over adding. Do not propose new features.
   - If you believe a use case itself is missing or wrong, do not review
     against your own version. Raise it as a judgment call for the operator.
-  - Do NOT edit code or docs — review only.
+  - Do NOT edit code or docs — review only. Keep the state your walk creates
+    in a scratch location outside the checkout and leave the working tree as
+    you found it: the technical reviewers and the conductor's full gate are
+    running beside you. Do not run the full or deep gate yourself.
 
 Severity:
   - BLOCKER — an in-scope primary use case cannot be completed as its Flow
@@ -1018,10 +1104,13 @@ findings.
 - **Step 2:** `The work is built. Use it. From a clean starting state, follow
   each use case's Flow using only what a real user has: user-facing docs, help
   output, and the product's own messages. Run the real commands or calls; do
-  not read the code to find out what to do. Then make one or two mistakes a
-  real user plausibly would and see what happens. Report what you ran and what
-  you saw. If something cannot be run in your environment, say so and mark
-  that part of the walk as reasoned, not observed.`
+  not read the code to find out what to do. When a use case runs through a
+  page or screen, drive the real pages with the headless browser tooling the
+  packet names, look at a screenshot of each step, and read the acceptance
+  check's saved screenshots when the packet lists them. Then make one or two
+  mistakes a real user plausibly would and see what happens. Report what you
+  ran and what you saw. If something cannot be run in your environment, say
+  so and mark that part of the walk as reasoned, not observed.`
 
 ## High-risk simplify review agent
 
@@ -1086,7 +1175,12 @@ exists, verify it and resume at archive preview instead of simplifying again.
 Run the post-implementation simplification process — follow the project's
 `/simplify` skill exactly: establish the green baseline, reduce complexity in
 this milestone's code while preserving behavior, then verify the same selected
-gates under simplify's result-reuse rule.
+gates under simplify's result-reuse rule. The Step 2 full-gate and deep-gate
+results are the baseline while no gate input has changed since their commits.
+While simplifying, block only on the step check; when the code is final, run
+the full gate once, and a selected deep gate once if its inputs changed, with
+independent commands at the same time. A simplification that changes no gate
+input reuses the Step 2 results.
 
 UNRESOLVED TASTE FINDINGS from this milestone's fresh-eyes reviews (waived or
 deferred; see the impl log's taste-triage tables):

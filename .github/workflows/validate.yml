@@ -179,6 +179,94 @@ jobs:
                   raise SystemExit(f"{skill} missing quality-model terms: {missing}")
           PY
 
+      - name: Validate gate run-time and concurrency rules
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          skills = Path("plugins/agent-playbook-suite/skills")
+
+          def require(path, *terms):
+              text = " ".join(path.read_text(encoding="utf-8").split())
+              missing = [term for term in terms if term not in text]
+              if missing:
+                  raise SystemExit(f"{path} missing gate run-time terms: {missing}")
+
+          require(
+              skills / "_shared" / "references" / "agentic-quality-model.md",
+              "## Gate run time and concurrency",
+              "### Concurrent by default",
+              "### Parallel-safe tests",
+              "### Gate tiers",
+              "### Result reuse",
+              "### Reviews overlap the full gate",
+              "### Run-time budget",
+              "### Shared hosts",
+              "## Browser checks",
+              "They never change what must be green",
+              "Never present it as a fresh run",
+              "never across the phase order",
+              "An absent check is never green",
+          )
+          require(
+              skills / "ship-milestone" / "references" / "agent-prompts.md",
+              "run the STEP CHECK, not the full gate",
+              "Never wait for the full gate between implementation steps",
+              "{gate_result}",
+              "`gate-B<n>`",
+              "Do not run the full or deep gate",
+              "never retry it to green",
+          )
+          require(
+              skills / "ship-milestone" / "references" / "review-protocol.md",
+              "## Launch the reviews and the full gate together",
+              "in the same turn",
+              "A finished full gate is not a precondition for review",
+              "`full-gate`",
+              "`gate-B<n>`",
+          )
+          require(
+              skills / "ship-milestone" / "SKILL.md",
+              "launches independent ones in the same turn",
+              "a green step check is enough to start them",
+          )
+          require(
+              skills / "sync-and-commit" / "SKILL.md",
+              "agentic-quality-model.md#result-reuse",
+              "runs only the docs check",
+              "the pass's `full-gate` field",
+          )
+          require(
+              skills / "create-milestones" / "references" / "tdd-phases.md",
+              "block only on the step check",
+              "parallel-safe",
+              "acceptance browser check",
+              "never to the phase order",
+          )
+          require(
+              skills / "project-foundation" / "references" / "foundation-playbook.md",
+              "## Gate tiers and run-time budget",
+              "## Concurrency and isolation",
+              "## Browser checks",
+              "**Run times and concurrency**",
+              "**Browser tooling**",
+          )
+          require(
+              skills / "project-foundation" / "references" / "claude-md-template.md",
+              "Step check (run between implementation steps",
+              "Run time and concurrency:",
+          )
+
+          stale = "After each patch or coherent implementation step, run the configured gate"
+          prompts = " ".join(
+              (skills / "ship-milestone" / "references" / "agent-prompts.md")
+              .read_text(encoding="utf-8")
+              .split()
+          )
+          if stale in prompts:
+              raise SystemExit("Implementation prompt still blocks each step on the full gate")
+          PY
+
       - name: Validate operator-interaction and step-review protocols
         run: |
           python3 - <<'PY'

@@ -411,12 +411,28 @@ Ask:
 - What runtime/language/framework will be used?
 - What are the build commands?
 - What are the test commands?
+- How long do they take today, and how many cores does the host have?
+- Can the gate run against a snapshot of a commit (a separate worktree, an
+  export, a project command) while the working tree is being edited?
+- Will more than one checkout, worktree, or session run tests on this host
+  at the same time? If so, how do they share its cores?
+- If the product has pages or screens: which headless browser and driver
+  are already installed for the project or the host, and how is the built
+  application started for a check?
 - What access/credentials are needed?
 - Any blockers to getting started?
 
+Measure the run times; do not estimate them. Record what exists and do not
+install test-runner or browser tooling during foundation: a missing
+facility is a blocker or a planned milestone.
+
 Author `docs new runbook <project-path>env-and-tooling` with body sections:
-**Runtimes**, **Build commands**, **Test commands**,
-**Access/credentials**, **Blockers**. `runbook` because the
+**Runtimes**, **Build commands**, **Test commands**, **Run times and
+concurrency** (measured step-check, full-gate, and deep-gate durations with
+their date, the snapshot command or `none`, and how concurrent runs share
+the host), **Browser tooling** (for a product with pages or screens: the
+browser, the driver, the command that starts the built application, or
+`not configured`), **Access/credentials**, **Blockers**. `runbook` because the
 content describes commands to run, not concepts to think about.
 
 ## Phase 6 — Data & Compliance
@@ -445,6 +461,17 @@ Ask:
 - What commands make up the fast PR gate?
 - What commands make up the deep/nightly/release gate, or are they
   explicitly not configured yet?
+- What is the step check an agent runs between implementation steps: a
+  fast subset, a way to select the tests a change affects, or both? What
+  is its time budget?
+- What are the gate's inputs, so a result can be reused when a commit
+  changes none of them?
+- Which tests share a resource (a port, a native tool, a database, a
+  service) and so need a worker limit or isolation?
+- What are the full-gate and deep-gate time budgets, and which changes
+  trigger the deep gate?
+- If the product has pages or screens: which screens get an acceptance
+  browser check?
 - Where will hidden/generalization checks live, who owns them, and
   what must not be exposed to implementation agents?
 - What mocks are acceptable, which require justification, and where
@@ -466,9 +493,13 @@ and its reasoning in the risk table.
 
 Author `docs new outline <project-path>test-strategy` with body sections:
 **Validation taxonomy**, **Risk levels**, **Fast PR gate**,
-**Deep/nightly/release gate**, **Hidden-test policy**,
+**Deep/nightly/release gate**, **Gate tiers and run-time budget**,
+**Concurrency and isolation**, **Browser checks** (when the product has
+pages or screens), **Hidden-test policy**,
 **Mock policy**, **Human approval triggers**, and **Coverage /
-adequacy metrics**. `outline` (not `spec`) because the detail fills
+adequacy metrics**. The three added sections apply the shared quality
+model's Gate run time and concurrency and Browser checks sections to this
+project. `outline` (not `spec`) because the detail fills
 in as implementation proceeds; graduates to `spec` later if it
 becomes the canonical test contract.
 
@@ -517,6 +548,35 @@ template in `references/milestone-playbook.md`; each milestone fills it in.
 - Benchmarks:
 - Security/dependency scan:
 - Migration/rollback rehearsal:
+
+## Gate tiers and run-time budget
+
+| Tier | Command | Measured | Budget | Runs |
+|---|---|---|---|---|
+| Step check |  |  | about 1 minute | after each implementation step |
+| Full gate | the fast PR gate above |  |  | Phase 8; each step's review-ready commit |
+| Deep gate |  |  |  | once per milestone; on these changes: |
+
+- Affected-test selection (tool, path map, or `none: widen to the fast subset`):
+- Gate inputs (a commit that changes none of these reuses the last result):
+- Snapshot command for background runs, or `none`:
+- Slowest-files report (command or `not available`):
+- What happens on a budget overrun:
+
+## Concurrency and isolation
+
+- Independent tests (any number at once):
+- Resource-bound tests, the resource, and the worker limit:
+- Exclusive tests and how they are isolated:
+- Unclassified tests run: in the most isolated class
+- Sharing the host between checkouts (worker budget, or `single checkout`):
+
+## Browser checks
+
+- Screens with an acceptance check:
+- Command, and where screenshots are saved (outside the checkout):
+- Allowed requests; anything else fails the check:
+- Tooling: see the runbook, or `not configured`
 
 ## Hidden-test policy
 
@@ -633,6 +693,9 @@ Gate-check before implementation begins. Implementation does not start until eve
 - [ ] **Test strategy outline covers critical paths and fixtures.** → [test-strategy.md](test-strategy.md)
 - [ ] **Risk level is assigned for each milestone or project area.** → [test-strategy.md](test-strategy.md)
 - [ ] **Fast PR gate commands are documented.** → [test-strategy.md](test-strategy.md)
+- [ ] **Step check, gate inputs, and run-time budgets are documented, with measured run times.** → [test-strategy.md](test-strategy.md), [env-and-tooling.md](env-and-tooling.md)
+- [ ] **Test isolation classes and host sharing are documented.** → [test-strategy.md](test-strategy.md)
+- [ ] **Browser checks and tooling are documented, or marked not applicable.** → [test-strategy.md](test-strategy.md), [env-and-tooling.md](env-and-tooling.md)
 - [ ] **Deep/nightly/release gate commands are documented or explicitly marked not applicable.** → [test-strategy.md](test-strategy.md)
 - [ ] **Hidden/generalization strategy is documented without exposing private cases.** → [test-strategy.md](test-strategy.md)
 - [ ] **Test strategy references the existing `create-milestones` contract-to-test matrix template.** → [test-strategy.md](test-strategy.md)

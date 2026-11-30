@@ -105,8 +105,10 @@ guidance when judging test evidence or diagnosing a failed check.
 
 Run the project's configured quality gate. If project context is absent, infer
 the smallest useful equivalent from files such as `Makefile`, `package.json`, or
-`pyproject.toml` (common shape: `make format && make lint && make typecheck &&
-make test`):
+`pyproject.toml` (common shape: `make format`, `make lint`, `make typecheck`,
+`make test`). Run its independent commands at the same time and keep each
+command's output and exit status separately; a formatter that rewrites files
+runs before the commands that read them:
 
 - Typecheck clean.
 - Lint clean.
@@ -201,10 +203,26 @@ After ordinary verification and docs sync, but before commit, run the
 risk-aware gate for the current milestone or change slice. Use the
 project's shared quality model or test matrix when present.
 
-Reuse captured results from the current work when the relevant code, tests,
-configuration, and environment are unchanged, unless project policy or an explicit
-step requirement calls for fresh execution. Do not rerun the same checks solely
-because both technical verification and this gate refer to them.
+Reuse captured results under the shared quality model's
+[Result reuse](../_shared/references/agentic-quality-model.md#result-reuse)
+rule, unless project policy or an explicit step requirement calls for fresh
+execution:
+
+- A full or deep result applies to the commit being synced when no gate input
+  changed since the commit it ran on. Compare the changed paths
+  (`git diff --name-only <gate-commit>..HEAD`, plus any uncommitted change)
+  against the project's gate inputs: source, tests, fixtures, build and test
+  configuration, lockfiles, and the tool environment.
+- A sync that adds only workflow documents — implementation logs, review
+  ledgers, tracker, status — reuses the product result and runs only the docs
+  check. A document a product test or build reads is a gate input. When
+  unsure whether a path is an input, treat it as one and run the gate.
+- Record a reused result with its gate commit and the word `reused`. Never
+  present it as a fresh run.
+- When a gate must run, run it once, after every pending correction is
+  applied, with its independent commands at the same time. Do not rerun the
+  same checks solely because both technical verification and this gate refer
+  to them.
 
 Read the risk level from the milestone doc, contract/test matrix,
 quality log, or project policy:
@@ -335,7 +353,11 @@ Before committing, verify that the ledger follows the linked review protocol:
 - every taste finding and product-use technical-overfit entry is fixed or
   waived with a reason;
 - re-review is either complete with its packet and result or recorded `not
-  required` with the evidence-based reason; and
+  required` with the evidence-based reason;
+- the pass's `full-gate` field names a result in the step's expected state
+  that applies to the commit being synced under the reuse rule above, or is
+  `not required` because the step changed no gate input, and every `gate-B<n>`
+  blocker is dispositioned; and
 - `final-sync` is `ready`, set only after every review-closure condition above
   is complete.
 

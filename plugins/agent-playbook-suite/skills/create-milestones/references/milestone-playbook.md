@@ -506,6 +506,13 @@ the use-cases doc's test-matrix table.
 - benchmark delta:
 - security/schema/migration result:
 - skipped deep gates and follow-up: <reference open followup-log.md entries>
+
+## Run time and isolation
+
+- Step check command and measured time:
+- Full-gate and deep-gate measured time against the project budget:
+- New tests that are not independent, their shared resource, and isolation class:
+- Browser check (screens, result, screenshot location) or `not applicable`:
 EOF
 ```
 
@@ -649,7 +656,7 @@ Drive phases 1-10 one at a time. Full per-phase procedure in
 
    ### Risk / Adequacy Notes
    - Risk level:
-   - Gate evidence:
+   - Gate evidence: <per command: result, commit it ran on, duration; `reused` with its gate commit when no gate input changed>
    - Hidden/generalization handling:
    - Mock changes:
    - Adequacy gaps or follow-ups: <open items go to followup-log.md; reference them here>
@@ -827,6 +834,14 @@ make lint      # or: ruff check . / eslint .
 make typecheck # or: mypy . / tsc --noEmit
 make test      # or: pytest / npm test
 ```
+
+This is the full gate. Run the formatter first, then the remaining commands
+at the same time, each with its own captured output. Between implementation
+steps run only the step check from the project's test strategy (the tests the
+change affects, the fast subset, lint, and typecheck); the full gate is
+required at Phase 8 and on a step's review-ready commit, and a result is
+reused while no gate input has changed since its commit. The shared quality
+model's Gate run time and concurrency section holds the rules.
 
 Plus the docs-side gate when the project uses docs-cli:
 

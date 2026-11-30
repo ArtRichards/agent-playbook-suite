@@ -150,7 +150,13 @@ Risk levels:
 - Standard:
 - High:
 
-Fast PR gate:
+Step check (run between implementation steps; never wait for the full gate
+there):
+```sh
+<derived from test-strategy.md gate tiers: the step-check command, or how to select affected tests>
+```
+
+Fast PR gate (the full gate: Phase 8 and each step's review-ready commit):
 ```sh
 <derived from test-strategy.md fast PR gate commands>
 ```
@@ -164,6 +170,14 @@ Hidden/generalization tests:
 - The implementation agent must not inspect hidden cases.
 - Visible tests drive implementation.
 - Hidden tests, mutation, property/stateful, fuzzing, and benchmarks test adequacy and generalization.
+
+Run time and concurrency:
+- Run independent commands and tests at the same time; keep each one's output.
+- Reuse a gate result while no gate input has changed, and say it is reused.
+  <derived from test-strategy.md: gate inputs, run-time budgets, snapshot command>
+- New tests are parallel-safe: free ports, their own temporary data, no order
+  dependence. <derived from test-strategy.md: isolation classes, host sharing>
+- Browser checks: <derived from test-strategy.md and env-and-tooling.md, or "not applicable">
 
 Mock policy:
 - Do not add or expand mocks without justification.
@@ -300,6 +314,6 @@ never edits a pre-existing `CLAUDE.md` or `AGENTS.md` directly.
 | `<project-path>` | The docs-root-relative directory prefix established at Bootstrap Step 1, including its trailing slash; empty for a dedicated project root (e.g. `specs/payments/` in a shared root). |
 | `<project-slug>` | The repository-unique kebab-case `Project:` value resolved at Bootstrap Step 3 (`[project] name` supplies the default in a dedicated root). |
 | `<project-branch-prefix>` | `<project-slug>/` when the repository has multiple suite projects; otherwise empty. Freeze it at first milestone activation. |
-| Build/test/quality commands | The `Build commands`, `Test commands`, and any quality-gate command sections from `env-and-tooling.md`. |
-| Quality gate sections | The risk levels, fast PR gate, deep/nightly/release gate, hidden-test policy, mock policy, and human approval triggers from `test-strategy.md`. |
+| Build/test/quality commands | The `Build commands`, `Test commands`, `Run times and concurrency`, `Browser tooling`, and any quality-gate command sections from `env-and-tooling.md`. |
+| Quality gate sections | The risk levels, fast PR gate, deep/nightly/release gate, gate tiers and run-time budget, concurrency and isolation, browser checks, hidden-test policy, mock policy, and human approval triggers from `test-strategy.md`. |
 | Commit conventions | If recent `git log --oneline -20` shows a consistent style, summarise it in one line. Otherwise default to: "concise, imperative, present-tense; one commit per TDD phase when working under `ship-milestone`." |

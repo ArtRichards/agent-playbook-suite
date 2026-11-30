@@ -15,6 +15,7 @@ project-qualified milestone filenames.
 ## Contents
 
 - [Freeze one review packet](#freeze-one-review-packet)
+- [Launch the reviews and the full gate together](#launch-the-reviews-and-the-full-gate-together)
 - [Attempt the two provider families](#attempt-the-two-provider-families)
 - [Attempt the product-use review](#attempt-the-product-use-review)
 - [Reconcile findings after isolation](#reconcile-findings-after-isolation)
@@ -24,7 +25,9 @@ project-qualified milestone filenames.
 ## Freeze one review packet
 
 Start only after the retained milestone-creation or implementation agent has
-returned a clean working tree and a committed review-ready `HEAD`. Freeze one
+returned a clean working tree, a committed review-ready `HEAD`, and a green
+step check on it (in Step 1, the baseline's expected state). A finished full
+gate is not a precondition for review. Freeze one
 decision-relevant packet containing:
 
 - semantic milestone slug, step, phase range, branch, exact base commit SHA, and exact
@@ -37,7 +40,14 @@ decision-relevant packet containing:
 - project-context, milestone, implementation-log, test-matrix, and pinned-spec
   paths;
 - resolved operator decisions, risk level, QUALITY PLAN, and taste anchors;
-- the selected test and quality-gate commands and their latest results;
+- the selected test and quality-gate commands and their latest results: the
+  step-check result on the review `HEAD`, and for the full gate either a
+  result with the commit it ran on (marked `reused` when that is an earlier
+  commit with no gate input changed since), `running`, or `not required`
+  when the step changed no gate input;
+- for a milestone that owns a page or screen, the browser tooling and the
+  command that starts the built application, and the acceptance check's
+  result and screenshot location, or `not configured`;
 - the `<project-path>use-cases.md` path or `none`, the primary use cases in
   scope for this milestone, and the user-facing docs or help entry points a
   real user would start from;
@@ -60,6 +70,47 @@ row is not `active`, the activated slug does not match the semantic branch root,
 or `<project-path>status.md` is a second scheduler. Fix that coordination defect
 before a review; do not ask reviewers to bless a divergent identity.
 
+## Launch the reviews and the full gate together
+
+The reviewer slots are isolated and read one frozen commit, so nothing orders
+them. Launch the Claude technical reviewer, the GPT technical reviewer, and
+the product-use reviewer in the same turn. The GPT technical reviewer and a
+GPT product-use reviewer are two fresh agents and run at the same time. The
+only ordered attempts are the two exceptions the next sections name: a route
+that cannot confirm its effective provider family before launch, and the
+product-use slot's Claude fallback, which starts only after its GPT attempt
+has failed.
+
+At the same moment, make sure a full-gate result will apply to the review
+`HEAD`, following the shared quality model's
+[Gate run time and concurrency](../../_shared/references/agentic-quality-model.md#gate-run-time-and-concurrency)
+rules:
+
+- when the writer's latest full-gate result applies to the review `HEAD`
+  under the reuse rule, record it as `reused` with its gate commit and start
+  nothing;
+- when the step changed no gate input, as Step 0 normally does, record `not
+  required` with that reason;
+- otherwise the conductor starts the full gate in the background on the
+  review `HEAD`, in a snapshot where the project has a snapshot command and
+  in the clean checkout otherwise, with its independent commands at the same
+  time and each command's output captured separately. The conductor only runs
+  the commands and records their results; it does not diagnose or fix a
+  failure. A fresh worker that only runs the gate and reports may do this
+  instead.
+
+Reviewers do not run the full or deep gate. Their prompts allow focused tests
+and the step check.
+
+In Step 1 the baseline is RED by design, so the test command fails. The
+conductor records the result as it is; the retained writer confirms at
+reconciliation that the failures are exactly the intended RED set, and
+anything else is a gate blocker.
+
+A selected deep gate is not started for the packet. After the corrections the
+retained writer makes sure one deep-gate result applies to the step's final
+commit, rerunning it only when its inputs changed.
+
 ## Attempt the two provider families
 
 For the technical review pair, attempt exactly one fresh Claude-family reviewer
@@ -70,7 +121,9 @@ already-authorized local mechanism that is permitted to receive this project's
 review packet. Do not install an adapter, request new credentials, or build
 provider-selection machinery during a milestone run.
 
-Count the effective provider family, not the requested label. When a route may
+Count the effective provider family, not the requested label. Launch both
+technical attempts together when each route confirms its effective family
+before launch. When a route may
 substitute providers and cannot confirm the effective family before launch, run
 the attempts sequentially. A returned report fills its effective family slot.
 For example, if a requested Claude attempt reports GPT, mark Claude
@@ -93,7 +146,8 @@ actually changed.
 
 ## Attempt the product-use review
 
-Alongside the technical pair, attempt exactly one fresh product-use reviewer
+Alongside the technical pair, and launched in the same turn, attempt exactly
+one fresh product-use reviewer
 with the [product-use prompt](agent-prompts.md#product-use-review-agent) and
 the same frozen packet. It is a third, separate slot. It reviews whether a
 real user can complete the milestone's use cases easily, and whether the work
@@ -120,11 +174,25 @@ unavailable slot.
 
 ## Reconcile findings after isolation
 
-Wait until all three slots are terminal (`returned` or `unavailable`), then
+Wait until all three slots are terminal (`returned` or `unavailable`) and the
+full gate started for this packet has finished, then
 reconcile the results. Preserve a source id for every finding, such as
 `claude-B1` or `gpt-B1` for the technical pair and `use-B1` for the
 product-use review; agreement between reviewers is useful context but is not
 proof.
+
+Each red full-gate command becomes a blocker with a `gate-B<n>` source id and
+its captured output. The retained writer handles it with the reviewer
+blockers, in one correction pass, and it takes the same dispositions.
+`disproven` here needs evidence that the command's expectation or setup, not
+the behavior, was wrong under the shared Check calibration rule. A gate blocker
+alone does not trigger a re-review; the re-review rule below decides that from
+what the correction changed.
+
+After the corrections, one full-gate result must apply to the correcting
+`HEAD`. Corrections that change a gate input need one new run after all of
+them are applied; corrections to workflow documents alone reuse the earlier
+result.
 
 Every reviewer-labeled blocker must have one explicit disposition before the
 step completes:
@@ -187,6 +255,12 @@ Each `review-pass` entry records:
 - GPT slot: the same fields;
 - product-use slot: the same fields, plus the reason the GPT attempt was
   unavailable when the Claude fallback filled it;
+- `full-gate`: `pending` until the run for this packet has finished, then
+  `green`, `red`, `reused`, or `not required`, with the commit the result ran
+  on, each command's result and duration, and for `reused` or `not required`
+  the reason no gate input changed; in Step 1, `baseline` once the writer has
+  confirmed that the only failures are the intended RED set; after
+  corrections, also the result that applies to the correcting `HEAD`;
 - each finding id, severity, disposition, and evidence;
 - taste triage;
 - re-review trigger, packet, reviewer, and result, or `not required` with a
@@ -211,10 +285,13 @@ and a fresh frozen packet. The canonical shape is
 old provider outcomes or edit away the old packet. If another rework is needed,
 continue the monotonic sequence in the same way.
 
-Initialize all three slots as `pending` before the review-ready handoff.
+Initialize all three slots and the `full-gate` field as `pending` before the
+review-ready handoff.
 On resume, trust a returned review only when the ledger ties it to the same
 frozen packet. Complete missing attempts; do not repeat a recorded successful
-attempt. If the branch moved before the review attempts became terminal,
+attempt. A full-gate run that was in flight when the run stopped left no
+result: start it again unless a recorded result applies to the review
+`HEAD`. If the branch moved before the review attempts became terminal,
 mark the current pass `superseded` with the reason, append the next numbered
 pass with a new frozen packet, and do not combine reviews from different heads
 as the required set. Likewise, a later run after no technical review or no
@@ -230,7 +307,9 @@ the current entry.
 
 The step is review-complete only when all three slots are terminal, at least
 one technical review returned, the product-use review returned, every blocker,
-taste finding, and technical-overfit entry is dispositioned, every
+taste finding, and technical-overfit entry is dispositioned, the `full-gate`
+field names a result in the step's expected state that applies to the current
+`HEAD` or is `not required`, every
 required re-review is recorded complete, and the same tracker row remains
 `active` under its frozen semantic identity. The retained writer then changes
 `final-sync` to `ready` and invokes `sync-and-commit`, which commits that state.

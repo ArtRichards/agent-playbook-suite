@@ -112,6 +112,18 @@ intent — list those in your return message for the operator.
   adequate GREEN for a pure refactor at Phase 4; fully GREEN from phase 8 onward.
 - Configured lint, format check, and type check are clean for the touched
   surface, or known unrelated failures are documented.
+- Gate evidence follows the shared quality model's Gate run time and
+  concurrency section: the review-ready `HEAD` has a green step check (the
+  baseline's expected state in Phases 1–4); every recorded full or deep
+  result names the commit it ran on; a reused result is labeled as reused and
+  no gate input changed since its commit; concurrent commands have separate
+  captured output and durations.
+- New or actively modified tests are parallel-safe, or the shared resource
+  that prevents it and the test's isolation class are recorded. No test was
+  retried to green or moved to a serial lane without that record.
+- A milestone that owns a page or screen has its acceptance browser check
+  result and screenshot location from Phase 9, or `not configured` with the
+  recorded blocker.
 - **Phases 1–4 only:** the product tests or explicit non-product checks
   genuinely pin the contract — they are not trivial passes, do not
   under-constrain the implementation, and do not overconstrain it by
@@ -181,7 +193,8 @@ intent — list those in your return message for the operator.
   packet remains preserved. A targeted conditional re-review remains nested in
   its original pass and never substitutes for a fresh post-rework pass.
 - The current `review-pass` has one Claude slot, one GPT slot, and one
-  product-use slot, all initialized as `pending`. Do not infer or
+  product-use slot, all initialized as `pending`, and a `full-gate` field
+  initialized as `pending`. Do not infer or
   fabricate provider availability or effective model identity; the conductor
   records actual attempt outcomes later.
 - The return report names the exact current pass location as the qualified
@@ -189,7 +202,9 @@ intent — list those in your return message for the operator.
   section is not a usable resume or sync location.
 - The exact branch-base and review-ready `HEAD` commit SHAs, changed artifact
   paths, selected test/quality commands, and latest results needed for the
-  frozen review packet are present in the return report or canonical milestone
+  frozen review packet — the step-check result on the review-ready `HEAD`,
+  and the latest full-gate and deep-gate results with their commits — are
+  present in the return report or canonical milestone
   artifacts.
 - All implementation and audit work is committed without bypassing hooks. The
   return report names the exact review-ready `HEAD`, and the working tree is

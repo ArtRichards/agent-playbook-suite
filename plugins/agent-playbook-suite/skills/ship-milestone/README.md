@@ -69,6 +69,13 @@ technical pair of one Claude-family and one GPT-family review, and one
 product-use review. No returned report is shared with another attempt before
 all three slots are terminal.
 
+The three reviewers launch together once the step's fast step check is green,
+and the full gate runs on the same frozen commit beside them. Findings are
+reconciled when the reviewers and the gate have all finished, and a red gate
+command is handled like a review blocker. During implementation the agent
+waits only on the step check between steps; a full-gate result is reused while
+no gate input has changed since the commit it ran on.
+
 The technical pair checks correctness, test adequacy, and code quality. If exactly one provider mechanism is
 unavailable or is not already authorized in the active environment, the
 conductor records that result and continues with exactly one reviewer from the

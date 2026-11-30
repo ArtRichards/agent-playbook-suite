@@ -143,6 +143,162 @@ Default gate set:
   required by `sync-and-commit`; record deferred work in the owning project's
   follow-up log (`<project-path>followup-log.md` in a shared docs root).
 
+## Gate run time and concurrency
+
+Verification that makes an agent wait is paid for at every step. These rules
+change when a check runs and what waits for it. They never change what must be
+green: every gate the risk level selects still needs a passing result that
+applies to the work being committed.
+
+### Concurrent by default
+
+Run independent work at the same time: the test files of a suite, the separate
+commands of a gate (lint, typecheck, tests, build, docs check), isolated
+reviewers, and independent sub-agents. Running something serially needs a
+stated reason: a true dependency (one result decides or feeds the next), a
+shared resource that cannot be isolated, or a host limit. A command that
+rewrites files, such as a formatter, is not independent of the commands that
+read them; run it first.
+
+Concurrency applies inside a phase, never across the phase order. The Phase 4
+baseline still precedes implementation, and Phase 8 GREEN still precedes
+Phase 9.
+
+Keep the evidence readable. Give each concurrent command or lane its own
+captured output, and record each result on its own with its command, exit
+status, and duration. Interleaved output is not evidence.
+
+A test that fails only when run beside others has a real defect: a shared
+port, file, database, clock, or ordering assumption. Fix the isolation. Do not
+retry it to green, and do not move it to a serial lane without recording the
+shared resource that requires it.
+
+### Parallel-safe tests
+
+Write every new or actively modified test so it can run beside any other test:
+
+- a free port, never a fixed one;
+- its own temporary directory, database, schema, or namespace;
+- no dependence on test order, wall-clock time, or state another test left;
+- everything it starts is stopped, and everything it creates is removed.
+
+Build expensive shared fixtures once per run and share them read-only.
+
+The test strategy classifies tests by the resource they share: independent
+(any number at once), resource-bound (a stated worker limit, such as tests
+that call a native tool), and exclusive (alone, isolated from the rest). A
+test nobody has classified runs in the most isolated class until someone
+classifies it.
+
+### Gate tiers
+
+| Tier | Contents | Runs | What waits for it |
+|---|---|---|---|
+| Step check | The tests affected by the change, the project's fast subset, and lint and typecheck, run concurrently | After each patch or coherent implementation step | The next implementation step |
+| Full gate | The complete gate set the risk level selects | In the background during implementation where a snapshot run exists; once at Phase 8; once on a step's review-ready `HEAD` | Phase 8 exit and step completion. Never the next implementation step, and never the launch of a review |
+| Deep gate | The deep, nightly, or release gates selected for the milestone | Once the implementation is believed complete, and again only when its inputs change | Milestone completion |
+
+**Step check.** Use the project's step-check command when the test strategy
+names one. Otherwise derive the smallest equivalent: the tests for the changed
+files and their direct dependents, plus lint and typecheck on the touched
+surface. When the affected tests cannot be determined with confidence, widen
+the selection; never narrow it by guessing. Stop on a failed step check; do
+not accumulate changes on top of it. If the project has nothing faster than
+its full gate, the step check is the full gate: record that as a run-time
+finding in the follow-up log.
+
+**Full gate in the background.** A background run needs a snapshot of a
+commit — a separate worktree, an export, or the project's own snapshot
+command — so it does not read files the agent is editing. Start it on the
+commit of the step just finished and continue with the next step. Keep one
+run in flight per milestone: when one is still running at the next step
+boundary, do not queue another; when it finishes, start the next on the latest
+commit. A red result stops new changes until the cause is fixed; the failure
+belongs to the commits since the last green result. Without a snapshot
+facility, skip background runs and rely on the step check between steps.
+
+**One applicable result per required point.** Apply every accepted correction
+first, then run the full or deep gate once. Do not rerun a gate after each
+individual fix, and do not rerun it when a result already applies under the
+reuse rule below.
+
+### Result reuse
+
+A gate result is evidence for the inputs it ran on. Record with every full or
+deep result the commit it ran on. The gate's inputs are everything a product
+test, build, or check reads: source, tests, fixtures, build and test
+configuration, dependency lockfiles, and the tool environment. A project may
+name its gate inputs in the test strategy, for example "everything outside the
+docs tree".
+
+A result applies to a later commit when no gate input changed between the
+two: compare the paths changed since the gate commit against the inputs.
+Commits that change only workflow documents — implementation logs, review
+ledgers, the tracker, status — reuse the product result and run only the docs
+check. A document is a gate input when a product test or build reads it, such
+as generated docs, doc tests, or embedded help. When unsure whether a path is
+an input, treat it as one.
+
+Cite a reused result by its gate commit and say it is reused. Never present it
+as a fresh run. Project policy or an explicit step requirement may still call
+for fresh execution.
+
+### Reviews overlap the full gate
+
+At a step's review-ready `HEAD`, a green step check is enough to launch the
+isolated reviews. Start the full gate on that `HEAD` at the same moment,
+unless a result already applies to it. Reconciliation waits for every reviewer
+and for the gate. A red gate is handled like a blocker; the step does not
+complete without a green result that applies to its final commit.
+
+### Run-time budget
+
+Record the measured duration of the step check, the full gate, and the deep
+gate in the project's runbook, and set a budget for each in the test strategy.
+Unless the strategy says otherwise, the step-check budget is about one minute.
+When a gate exceeds its budget, or grows materially from one milestone to the
+next, record a follow-up; a repeated overrun becomes a milestone of its own.
+
+Once a suite runs in parallel, its longest single unit sets the floor. Report
+the slowest files with each full run, split the long ones, and pay builds and
+shared fixtures once per run.
+
+### Shared hosts
+
+When more than one checkout, worktree, or session can run gates on the same
+host, coordinate them with a shared worker budget, not an exclusive lock on
+the whole run. A step check must not wait behind a full run, its own
+milestone's included. Give a resource that is truly exclusive its own narrow
+lock.
+
+## Browser checks
+
+A milestone that owns a page or screen a person uses has one acceptance
+browser check per screen. It is a product check, run by name, with these
+properties:
+
+- it drives a headless browser against the built artifact as shipped, started
+  on a free loopback port with fixture data;
+- its expected values come from the contract or the use cases, never from the
+  page's own code or wording;
+- it fails on a failed expectation, a console error, an uncaught page
+  exception, or a request the contract does not allow, such as one that leaves
+  the application's origin;
+- it saves a screenshot of each flow outside the checkout, and stops
+  everything it started, whatever happened;
+- flows that share no state run in separate browser contexts at the same
+  time.
+
+The browser is also a working tool. An implementation agent may open the page
+it is building and look at a screenshot; a product-use reviewer drives the
+real pages. That looking is not a gate and does not replace the acceptance
+check.
+
+Browser tooling is recorded in the project's runbook. Use what the project or
+host already provides; do not install a browser or a driver during a
+milestone run. When the tooling is absent, mark the check `not configured`
+and record the blocker. An absent check is never green.
+
 ## Solution uncertainty
 
 Product risk controls verification depth. Solution uncertainty controls whether
@@ -360,3 +516,5 @@ preserve without question.
 - Do not treat green visible tests as sufficient when the risk level requires
   or project policy selects deeper gates.
 - Do not allow simplification to reduce test adequacy silently.
+- Do not retry a test that fails under concurrency until it passes, and do not
+  present a reused gate result as a fresh run.
