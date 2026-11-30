@@ -3,7 +3,7 @@
 Lifecycle: active
 Role: notes
 Project: agent-playbook-suite
-Updated: 2026-10-03
+Updated: 2026-11-30
 
 One Claude Code session decides the API. The next writes tests against a
 different shape. A week later, a fresh agent reads the inconsistent repository
@@ -103,7 +103,7 @@ The workflow records decisions, plans, phase results, and open questions as they
 
 Three more reasons the structure earns its keep:
 
-- **Independent, cross-provider review.** At the end of Steps 0–2, `ship-milestone` freezes one evidence packet and independently attempts one fresh Claude-family and one fresh GPT-family reviewer, Opus 5.5 and GPT-6 Astra by default. Neither sees the other's conclusions first. If one provider is unavailable, it uses one reviewer from the available provider, not a same-provider substitute. Blockers must be fixed, disproven with evidence, or routed to you. Review repeats only when evidence cannot close a concern, a correction materially changes the approach, or concerns conflict.
+- **Independent, cross-provider review.** At the end of Steps 0–2, `ship-milestone` freezes one evidence packet and independently attempts one fresh Claude-family and one fresh GPT-family reviewer, Opus 5.5 and GPT-6 Astra by default. Neither sees the other's conclusions first. If one provider is unavailable, it uses one reviewer from the available provider, not a same-provider substitute. A third reviewer gets the same packet and a different job: walk the milestone's use cases as the user, on paper at Steps 0 and 1 and by running the built work at Step 2, and flag anything that is correct by its contract but shaped around the implementation instead of that user. It prefers GPT and falls back to Claude, because for that review the lens matters more than the provider. Blockers must be fixed, disproven with evidence, or routed to you. Review repeats only when evidence cannot close a concern, a correction materially changes the approach, or concerns conflict.
 - **Tests tied to behavior.** Tests should catch wrong behavior and survive safe refactors. Freeze exact bytes only when those bytes are part of the contract. Risk and concrete gaps determine additional validation.
 - **No dead artifacts.** Every doc, log, and phase output is supposed to have a live downstream consumer — a demand-driven chain the suite calls information liveness. A milestone contract feeds the test matrix; the status file feeds the next session; a decision note feeds the reviewer. An artifact nobody reads is not neutral; it is a smell: either it is missing a consumer or it should not exist. This is the same discipline that makes a week-later handoff cheap, applied to the docs themselves.
 
@@ -141,7 +141,7 @@ demonstrated gap or an existing project requirement.
 - You work in milestone-sized slices. Drive-by edits get little value from the full workflow.
 - The docs tree is part of the build. `sync-and-commit` blocks commits that diverge from it.
 - Genuinely novel work can spend extra agent and probe time in `explore`; ordinary work stays on the direct delivery path.
-- `ship-milestone` can add two initial review calls after each of Steps 0–2, plus conditional re-review. The plugin supplies no accounts or credentials; dual review requires both provider mechanisms to be authorized.
+- `ship-milestone` can add three initial review calls after each of Steps 0–2, plus conditional re-review. The plugin supplies no accounts or credentials; cross-provider review requires both provider mechanisms to be authorized.
 
 For a one-file fix, this is over-engineered — keep the rationale in chat and move on. It pays off when restart cost is high: greenfield builds, multi-week features, any project a different agent will resume later.
 

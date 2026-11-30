@@ -295,7 +295,8 @@ Check:
 
 Per the shared quality model's Taste model:
 
-- If a review returned taste findings for this step, every one is recorded in
+- If a review returned taste findings or product-use technical-overfit entries
+  for this step, every one is recorded in
   the implementation log's taste-triage table as **fixed** or **waived with a
   reason**. An untriaged taste finding is a fail-closed condition — do not
   commit past it.
@@ -317,22 +318,29 @@ Before committing, verify that the ledger follows the linked review protocol:
 - the named current pass and append-only predecessor chain are intact; repeated
   Step 1 work alternates `review-pass-N -> contract-rework-N -> review-pass-(N+1)`, while targeted re-review stays nested;
 - one frozen base/`HEAD` packet is named for the original review pass;
-- the Claude and GPT slots are both terminal (`returned` or `unavailable`),
+- the Claude, GPT, and product-use slots are all terminal (`returned` or
+  `unavailable`),
   with host-reported effective provider/model for a returned review (or an
   explicit note that the host did not expose the exact model) or a concrete
   unavailable reason;
-- at least one provider-family review returned, and an unavailable family was
-  not replaced by a second reviewer from the available family;
+- at least one provider-family review returned from the technical pair, and an
+  unavailable technical family was not replaced by a second reviewer from the
+  available family;
+- the product-use review returned, with its effective family recorded and,
+  when the Claude fallback filled the slot, the reason the GPT attempt was
+  unavailable;
 - every reviewer-labeled blocker is `fixed`, `disproven` with contract/code/test
-  evidence, or `operator decision` with the answer and applied evidence;
-- every taste finding is fixed or waived with a reason;
+  evidence (use-case evidence for a product-use blocker), or `operator
+  decision` with the answer and applied evidence;
+- every taste finding and product-use technical-overfit entry is fixed or
+  waived with a reason;
 - re-review is either complete with its packet and result or recorded `not
   required` with the evidence-based reason; and
 - `final-sync` is `ready`, set only after every review-closure condition above
   is complete.
 
 Fail closed if this explicit ship-step context is present and the ledger is
-missing or incomplete. Outside Steps 0-2, do not require a two-provider review
+missing or incomplete. Outside Steps 0-2, do not require this review
 ledger; run the ordinary gates in this skill.
 
 ### Ship-milestone Step 3 archive closeout
@@ -468,7 +476,7 @@ Stop before commit and fix or escalate on:
   taste waiver without operator approval;
 - explicit `ship-milestone` Step 0-2 caller context with a missing or incomplete
   current anchored review pass or predecessor chain, no returned provider-family
-  review, or an unresolved reviewer blocker;
+  review, no returned product-use review, or an unresolved reviewer blocker;
 - tracked-milestone context whose project, semantic identity, row state,
   project path, artifact stem, companions, dependencies, or branch root
   disagree;

@@ -180,8 +180,8 @@ intent — list those in your return message for the operator.
   is the newly closed `contract-rework`, while every earlier pass and frozen
   packet remains preserved. A targeted conditional re-review remains nested in
   its original pass and never substitutes for a fresh post-rework pass.
-- The current `review-pass` has one Claude slot and one GPT slot, both
-  initialized as `pending`. Do not infer or
+- The current `review-pass` has one Claude slot, one GPT slot, and one
+  product-use slot, all initialized as `pending`. Do not infer or
   fabricate provider availability or effective model identity; the conductor
   records actual attempt outcomes later.
 - The return report names the exact current pass location as the qualified
@@ -193,7 +193,7 @@ intent — list those in your return message for the operator.
   artifacts.
 - All implementation and audit work is committed without bypassing hooks. The
   return report names the exact review-ready `HEAD`, and the working tree is
-  clean so both isolated reviewers can inspect the same immutable diff.
+  clean so every isolated reviewer can inspect the same immutable diff.
 
 ## Return
 

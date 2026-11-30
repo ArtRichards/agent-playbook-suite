@@ -3,7 +3,7 @@
 Lifecycle: active
 Role: guide
 Project: agent-playbook-suite
-Updated: 2026-09-08
+Updated: 2026-11-30
 
 Agent Playbook Suite is a public plugin for Codex and Claude Code that keeps
 long-running software work understandable across agents and sessions. It
@@ -138,7 +138,11 @@ expanding testing. Deeper checks address a demonstrated gap or project requireme
 At the end of completed autonomous Steps 0–2, the conductor freezes one
 evidence packet and attempts one isolated Claude-family review and one isolated
 GPT-family review. If a provider is unavailable, one reviewer is sufficient;
-the workflow never substitutes a second reviewer from the same family. Every
+the workflow never substitutes a second reviewer from the same family. A
+third isolated review, the product-use review, gets the same packet and walks
+the milestone's use cases as the user, flagging flows that are hard to
+complete and work shaped around the implementation instead of that user. It
+prefers the GPT family and falls back to Claude. Every
 blocking concern must be fixed, disproved with evidence, or routed as a genuine
 operator decision. Re-review is conditional, not automatic.
 
@@ -162,7 +166,7 @@ how questions are presented, not which choices belong to the operator.
 
 Teams must accept the docs convention, keep project context useful, work in
 milestone-sized slices, and treat documentation validation as part of delivery.
-Autonomous runs also spend up to two initial independent review calls after
+Autonomous runs also spend up to three initial independent review calls after
 each of Steps 0–2, and using both provider families requires separately
 authorized access.
 
