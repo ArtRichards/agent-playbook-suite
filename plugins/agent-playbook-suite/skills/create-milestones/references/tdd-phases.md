@@ -308,7 +308,8 @@ phase.
   with the full gate. Fix a test that fails only under concurrency at its
   isolation; do not retry it to green.
 - **Deliverables:** Passing test/check output for each command, with the
-  commit it ran on and its duration; the slowest test files and the run time
+  commit it ran on and its duration; the slowest test files of the full and
+  deep runs and each run time
   against the project's budget, where the runner reports them; notes on any
   flaky or concurrency-sensitive cases;
   coverage / property / hidden smoke / mock audit / security /
@@ -352,7 +353,8 @@ phase.
   minimality finding for taste triage / the simplify pass.
 - **Deliverables:** Integration or acceptance results; realistic
   fixture metrics; benchmark or migration evidence where relevant;
-  the browser check's result and screenshot location for a
+  the browser check's result, screenshot location, duration against its
+  budget, and slowest flows for a
   user-interface milestone, or `not configured` with the recorded blocker;
   clear TODOs for blocked external dependencies.
 - **Exit:** The milestone's user-visible or integration behavior
@@ -373,7 +375,8 @@ phase.
     (`make format`, `make lint`, `make typecheck`, `make test`, or the
     project equivalent) as concurrent commands, reusing a result that still
     applies under the shared quality model's reuse rule.
-  - Record the step-check, full-gate, and deep-gate durations against the
+  - Record the step-check, full-gate, deep-gate, and browser-check
+    durations against the
     project's run-time budget; log an overrun as an open
     `<project-path>followup-log.md` entry.
   - Update the test matrix.

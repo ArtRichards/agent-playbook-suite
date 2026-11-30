@@ -428,7 +428,7 @@ facility is a blocker or a planned milestone.
 
 Author `docs new runbook <project-path>env-and-tooling` with body sections:
 **Runtimes**, **Build commands**, **Test commands**, **Run times and
-concurrency** (measured step-check, full-gate, and deep-gate durations with
+concurrency** (measured step-check, full-gate, deep-gate, and browser-check durations with
 their date, the snapshot command or `none`, and how concurrent runs share
 the host), **Browser tooling** (for a product with pages or screens: the
 browser, the driver, the command that starts the built application, or
@@ -468,7 +468,7 @@ Ask:
   changes none of them?
 - Which tests share a resource (a port, a native tool, a database, a
   service) and so need a worker limit or isolation?
-- What are the full-gate and deep-gate time budgets, and which changes
+- What are the full-gate, deep-gate, and browser-check time budgets, and which changes
   trigger the deep gate?
 - If the product has pages or screens: which screens get an acceptance
   browser check?
@@ -556,11 +556,12 @@ template in `references/milestone-playbook.md`; each milestone fills it in.
 | Step check |  |  | about 1 minute | after each implementation step |
 | Full gate | the fast PR gate above |  |  | Phase 8; each step's review-ready commit |
 | Deep gate |  |  |  | once per milestone; on these changes: |
+| Browser check |  |  |  | Phase 9 of a milestone that owns a page or screen |
 
 - Affected-test selection (tool, path map, or `none: widen to the fast subset`):
 - Gate inputs (a commit that changes none of these reuses the last result):
 - Snapshot command for background runs, or `none`:
-- Slowest-files report (command or `not available`):
+- Slowest-files report for the full and deep runs (command or `not available`):
 - What happens on a budget overrun:
 
 ## Concurrency and isolation
@@ -575,6 +576,7 @@ template in `references/milestone-playbook.md`; each milestone fills it in.
 
 - Screens with an acceptance check:
 - Command, and where screenshots are saved (outside the checkout):
+- Measured time, budget, and which flows run at the same time:
 - Allowed requests; anything else fails the check:
 - Tooling: see the runbook, or `not configured`
 
