@@ -138,14 +138,32 @@ READ first:
     and style EXACTLY without copying ordinal identity conventions.
   - The tracker-linked planning detail for this milestone (goal, scope, exit
     criteria), the charter, and the pinned specs.
+  - `{project_path}use-cases.md` when it exists, and the project's scope and
+    architecture docs. If there is no use-cases doc, derive the one to three
+    most likely real uses of this milestone from the charter, scope, and
+    tracker detail, and label them `inferred` wherever you use them.
+  - The Reachability section of
+    `{skill_dir}/../_shared/references/agentic-quality-model.md`, when
+    present.
   - {project_path}status.md.
+
+Write the contract from the user inward. Start with who the milestone serves
+and what they are doing, then add inputs, outputs, invariants, and error cases
+only for situations those people meet or a protected danger names (data loss
+or corruption, security, privacy, permissions, money, irreversible actions).
+A heading or matrix row with no such situation is `not applicable`; never
+invent content to fill it. Give a rare or out-of-flow case one cheapest safe
+behavior, and cover several with one catch-all clause.
 
 PRODUCE:
   - the milestone task-plan doc — `{project_path}{artifact_stem}.md` — the
     10-phase TDD Implementation Plan,
     Decisions, Deliverables, Success Criteria, phase checklist — same shape as
     the previous milestones' task plans, and always including the Contract's
-    taste anchors (add them even if older milestones predate the taste model);
+    taste anchors (add them even if older milestones predate the taste model)
+    and its `Who this serves` section with situation-named error cases (add
+    them even if older milestones predate that section; do not edit an
+    earlier or archived milestone to match);
   - the milestone log — `{project_path}{artifact_stem}-impl.md` — skeleton with
     the phase table, same shape as the previous logs;
   - the milestone test matrix —
@@ -154,7 +172,9 @@ PRODUCE:
     and seeded with Risk level, contract clauses, visible tests,
     hidden/generalization categories, property/stateful, mutation, fuzz,
     benchmark/security/schema, mock policy, gate commands, and results summary
-    sections;
+    sections; its matrix has one row per situation the contract names,
+    starting with the in-scope use cases, in the column shape the previous
+    matrices use;
   - replace the tracker row's plain Milestone cell with a link to the new task
     plan while preserving its `active` state, Order, dependencies, and slug;
   - synchronize materialized adjacent-cohort and dependency relationships with
@@ -172,16 +192,27 @@ metadata block or hand-author one half of a tracker-derived relationship.
 
 Do NOT run `create-milestones` interactively. Draft autonomously wherever the
 answer is determined by {tracker_path}, the charter, the specs, or prior
-milestone precedent. Surface every genuine scope or contract decision as an "OPEN
-QUESTION". For each, return an internal decision packet with the inspected
-origin/evidence, why the unresolved choice matters now, its options and
-practical effects, a grounded current-project example or clearly labeled
-hypothetical, an evidence-backed recommendation or `no strong recommendation`,
-and the exact question. This packet gives the conductor evidence for flexible
-plain-language prose; it is not a user-facing template. Write "OPEN QUESTIONS:
-none" if there are none.
+milestone precedent. Settle every other behavior choice you can with the
+shared quality model's Resolving an open choice order: the use cases in scope,
+the charter and scope, the architecture and established patterns, then
+ordinary good UX. Write each into the draft and list it under "RESOLVED
+CHOICES": the situation (who meets it, doing what), the choice, and the source
+that settled it. Write "RESOLVED CHOICES: none" if there are none.
 
-Do NOT run sync-and-commit yet. Return the draft summary and OPEN QUESTIONS.
+Surface as an "OPEN QUESTION" only a genuine scope or contract decision that
+order cannot settle: its options give the user materially different outcomes,
+or it changes scope, is expensive to reverse, or touches a protected danger.
+For each, return an internal decision packet with the situation in the user's
+terms (who meets it, doing what, how often, and what they would see under each
+option), the inspected origin/evidence, why the unresolved choice matters now,
+its options and practical effects, a grounded current-project example or
+clearly labeled hypothetical, an evidence-backed recommendation or `no strong
+recommendation`, and the exact question. This packet gives the conductor
+evidence for flexible plain-language prose; it is not a user-facing template.
+Write "OPEN QUESTIONS: none" if there are none.
+
+Do NOT run sync-and-commit yet. Return the draft summary, RESOLVED CHOICES,
+and OPEN QUESTIONS.
 You will be resumed with the operator's answers to finalize and commit.
 ```
 
@@ -243,7 +274,7 @@ required` with that reason. If a correction changes a gate input, run the full
 gate once after all corrections and record its result and commit. Create a
 review-resolution checkpoint commit without bypassing hooks, without running
 `sync-and-commit`, and without pushing. Return the correcting commit and
-evidence for every fixed or disproven blocker, whether the correction meets a
+evidence for every fixed, disproven, or `not warranted` blocker, whether the correction meets a
 conditional re-review trigger from the review protocol, and a clean-tree
 confirmation. If a finding cannot be resolved without a new operator decision,
 stop and return the same complete internal decision packet rather than guessing.
@@ -307,16 +338,22 @@ READ, in order:
   4. The shared milestone-tracker contract
       (`{skill_dir}/../_shared/references/milestone-tracker.md`) and the active
       {tracker_path} row for {milestone_slug}.
-  5. {milestone_doc} — the milestone task plan: its TDD Implementation Plan for
+  5. {milestone_doc} — the milestone task plan: its Contract (including
+     `Who this serves` when present), TDD Implementation Plan for
      {phase_range}, Decisions, Deliverables, Success Criteria.
   6. {milestone_log} — the per-phase log; shows what is already done.
   7. The pinned specs the milestone references, plus {project_path}status.md
      and {tracker_path}.
-  8. `{project_path}followup-log.md` — especially speculative-ledger
+  8. `{project_path}use-cases.md` when it exists, and the project's charter,
+     scope, and architecture docs: who the product is for, what they do with
+     it, and how it already handles similar situations. If there is no
+     use-cases doc, derive the one to three most likely real uses of this
+     milestone and label them `inferred`.
+  9. `{project_path}followup-log.md` — especially speculative-ledger
      entries naming this milestone as consumer (surface an earlier milestone
      reserved "for" this one): plan to consume and close them, or challenge
      them as removal candidates.
-  9. The current code and tests on branch {branch}.
+  10. The current code and tests on branch {branch}.
 {resume_note}
 PRODUCE a concrete, code-level implementation plan for {phase_range} of the
 10-phase TDD cycle. For each phase: what to implement/change, in which files,
@@ -360,7 +397,9 @@ Quality-plan rules:
     unless its Deliverables call for it; record the need as a follow-up.
   - Select the smallest useful gate set for the milestone's risk. Mark gates
     `not selected` or `not configured` rather than inventing property,
-    mutation, fuzz, benchmark, or security work for low-risk changes.
+    mutation, fuzz, benchmark, or security work for low-risk changes. Plan
+    negative, boundary, malformed, and adversarial cases only for situations
+    the contract names.
   - Hidden/generalization categories may be described, but actual
     hidden/private cases must not be exposed to implementation agents.
   - Planning, documentation, handoff, and workflow checks must be explicit
@@ -387,14 +426,42 @@ Quality-plan rules:
     may use an adequate GREEN baseline under the TDD phase reference; this
     does not bypass the checkpoint or its High-risk approval.
 
-ALSO pressure-test the milestone spec itself: surface every ambiguity, missing
-decision, underspecified requirement, or gap. End with an "OPEN QUESTIONS"
-section. Each item is an internal decision packet: inspected origin/evidence,
-why the unresolved choice matters now, options and practical effects, a
-grounded current-project example or clearly labeled hypothetical, an
-evidence-backed recommendation or `no strong recommendation`, and the exact
-question. This is decision evidence for the conductor, not a fixed user-facing
-format. Write "OPEN QUESTIONS: none" if there are none.
+Plan from the user inward (shared quality model, Reachability). Every clause,
+error case, test, and fixture the plan adds names its situation: who meets it,
+doing what. Plan full handling for what an in-scope use case reaches, the
+cheapest safe behavior for a rare or out-of-flow case, and nothing for a case
+no one can be named for. Protected dangers (data loss or corruption, security,
+privacy, permissions, money, irreversible actions) count even when rare.
+
+A milestone contract written before the `Who this serves` section may lack it.
+When planning phases 1-4 with Phase 1 not yet complete, plan to add it at
+Phase 1 from the use-cases doc or labeled inferred use cases. When planning
+phases 5-10, leave the contract's shape alone and work from those use cases.
+Either way, existing contract clauses stay binding: note one that names no
+reachable situation under RESOLVED CHOICES as a proposed removal for the
+conductor to triage, and do not plan around dropping it.
+
+ALSO pressure-test the milestone spec against its use cases. For each
+ambiguity, missing decision, or gap, first name the situation. Drop one that
+no one meets. Settle the rest with the shared quality model's Resolving an
+open choice order: the use cases in scope, the charter and scope, the
+architecture and established patterns, then ordinary good UX. Prefer the
+choice that makes a question disappear at the design level over one that adds
+an option, mode, or special case. List each under "RESOLVED CHOICES": the
+situation, the choice, and the source that settled it. Write "RESOLVED
+CHOICES: none" if there are none.
+
+End with an "OPEN QUESTIONS" section holding only what that order cannot
+settle: the options give the user materially different outcomes, or the choice
+changes scope, is expensive to reverse, or touches a protected danger. Each
+item is an internal decision packet: the situation in the user's terms (who
+meets it, doing what, how often, and what they would see under each option),
+inspected origin/evidence, why the unresolved choice matters now, options and
+practical effects, a grounded current-project example or clearly labeled
+hypothetical, an evidence-backed recommendation or `no strong
+recommendation`, and the exact question. This is decision evidence for the
+conductor, not a fixed user-facing format. Write "OPEN QUESTIONS: none" if
+there are none.
 
 End with `EXPLORATION SIGNAL: NONE` for phases 1-4: stabilize the contract and
 RED evidence first. For phases 5-10, write `EXPLORATION SIGNAL: NONE` unless
@@ -410,9 +477,9 @@ alone does not qualify. For a qualifying Step 2 signal return:
   - Known facts, assumptions, prior routes, and evidence references
   - Decision criteria, codebase pattern anchors, and expected simplicity bounds
 
-Return: (a) the phase-by-phase plan, (b) QUALITY PLAN, (c) OPEN QUESTIONS,
-(d) the critical files to read first for implementation, and (e) EXPLORATION
-SIGNAL.
+Return: (a) the phase-by-phase plan, (b) QUALITY PLAN, (c) RESOLVED CHOICES
+and OPEN QUESTIONS, (d) the critical files to read first for implementation,
+and (e) EXPLORATION SIGNAL.
 ```
 
 ### Planning resume after exploration
@@ -552,6 +619,17 @@ Rules:
   - Do not introduce a new dependency, a hand-rolled equivalent of an
     in-project library, or a pattern outside the taste anchors without
     logging the decision.
+  - Apply the shared quality model's Reachability rule to everything you add.
+    Do not add handling, options, modes, tests, or fixtures for a case no
+    user can be named for. Give a rare or out-of-flow case the cheapest safe
+    behavior: a clear message in the user's vocabulary and no partial state.
+    Protected dangers (data loss or corruption, security, privacy,
+    permissions, money, irreversible actions) get full care even when rare.
+  - When the plan leaves a behavior choice open, settle it with the shared
+    quality model's Resolving an open choice order (use cases, charter and
+    scope, architecture and established patterns, ordinary good UX), log the
+    choice with its situation and source in the milestone's Decisions, and
+    include it in your return under RESOLVED CHOICES. Do not stop for it.
   - Record the demand, not the implementation: when you notice a future need
     outside this milestone's Deliverables, record it in
     `{project_path}followup-log.md` —
@@ -609,8 +687,10 @@ IMPLEMENT phases {phase_range} of the 10-phase TDD cycle, in order. For each:
 AFTER the last phase, run the same-instance consistency / completeness /
 accuracy audit — follow {skill_dir}/references/consistency-check.md exactly.
 Fix every issue and commit the fixes. SURFACE (do not auto-decide) anything
-that would change milestone scope or behavior intent. Return each such item as
-an internal decision packet with its origin/evidence, why it matters now,
+that would change milestone scope or an agreed contract clause, or that the
+Resolving an open choice order cannot settle. Return each such item as
+an internal decision packet with the situation in the user's terms, its
+origin/evidence, why it matters now,
 options and practical effects, a grounded current-project example or clearly
 labeled hypothetical, an evidence-backed recommendation or `no strong
 recommendation`, and the exact operator question.
@@ -629,8 +709,9 @@ sync-and-commit and do not push. The review-ready `HEAD` needs a GREEN step
 check (in Step 1, the baseline's expected state). Do not wait for a fresh full
 gate on that `HEAD`: the conductor starts it beside the reviews unless one of
 your results still applies. Stop after the audit and return: phases done,
-commits made, audit findings + fixes, items needing an operator decision, the
-step-check result on the review-ready `HEAD`, the latest full-gate and
+commits made, audit findings + fixes, RESOLVED CHOICES, items needing an
+operator decision, the step-check result on the review-ready `HEAD`, the
+latest full-gate and
 deep-gate results with the commit each ran on and whether any gate input
 changed since, measured run times, the browser-check result and screenshot
 location when the milestone owns a page or screen, the exact branch-base SHA
@@ -710,7 +791,9 @@ field. Change
 to the resolved `{docs_root}` before docs lifecycle commands, then use
 `docs index .` and `docs check .`. Create a review-resolution checkpoint commit without
 bypassing hooks, without running `sync-and-commit`, and without pushing. Return
-the correcting commit and evidence for every fixed or disproven blocker,
+the correcting commit and evidence for every fixed, disproven, or `not
+warranted` blocker (for `not warranted`, the recorded Reachability reason and
+who decided it),
 whether the correction meets a conditional re-review trigger from the review
 protocol, and a clean-tree confirmation. If a finding cannot be resolved
 without a new operator decision, stop and return the same complete internal
@@ -739,7 +822,8 @@ and frozen packets remain preserved. Then verify that the Claude, GPT, and
 product-use slots for the original frozen packet are terminal, at least one
 technical review returned, the product-use review returned, every
 reviewer-labeled blocker and every `gate-B<n>` blocker has a completed
-disposition with evidence, every
+disposition with evidence (a `not warranted` blocker has its Reachability
+reason and decider, and is never a `gate-B<n>` or product-use blocker), every
 taste finding and technical-overfit entry is fixed or waived with a reason,
 every required re-review is complete, and the pass's `full-gate` field names
 a GREEN result (in Step 1, the confirmed `baseline`) that applies to the
@@ -791,6 +875,15 @@ Read `{skill_dir}/../_shared/references/milestone-tracker.md` and verify that
 the packet's project path, artifact stem, qualified artifact paths, tracker
 row, and semantic branch root agree.
 
+Before reviewing, learn who this milestone is for. Read the use-cases doc the
+packet names, or the milestone doc's `Who this serves` section, and the
+Reachability section of
+`{skill_dir}/../_shared/references/agentic-quality-model.md` when present. If
+the project has neither a use-cases doc nor that section, take the one to
+three most likely real uses from the charter, scope, and milestone doc and
+label them inferred. A milestone doc written before that section existed is
+not defective for lacking it.
+
 REVIEW PACKET (frozen by the conductor):
 {review_packet}
 
@@ -812,8 +905,10 @@ reviews return; do not inspect an earlier pass as though it were current, and
 do not report the pending state itself as a defect.
 
 Assess:
-  - Correctness — real bugs, missed edge cases, or artifacts/behavior wrong
-    vs. the milestone spec and pinned specs.
+  - Correctness — real bugs, artifacts or behavior wrong vs. the milestone
+    spec and pinned specs, and missed cases that a user in an in-scope use
+    case can reach or that a protected danger names (data loss or
+    corruption, security, privacy, permissions, money, irreversible actions).
   {test_quality_clause}
   - Test adequacy against the shared risk-aware quality model
     (`{skill_dir}/../_shared/references/agentic-quality-model.md`) if present:
@@ -832,7 +927,38 @@ Assess:
     decision with a ledger entry. Untraceable outputs (return fields no
     caller reads, parameters always passed the same value, threaded context
     nobody consumes) are minimality findings for the Taste section.
+  - Reachability, per the shared quality model — the same question asked of
+    the work: do the contract clauses, error cases, tests, and code added
+    here each serve a situation someone meets? Handling, options, or tests
+    for a case no one can be named for are minimality findings for the Taste
+    section.
   - Anything the writer likely rationalized or has a blind spot on.
+
+RULES FOR FINDINGS
+
+  - State the situation for every finding: who meets it, doing what, and
+    what they experience. If you cannot name one, and no protected danger
+    applies, it is not a BLOCKER or a SHOULD-FIX. Leave it out, or note it in
+    one line under NITS marked `unreached`.
+  - Recommend the smallest change that resolves the finding for that person.
+    Prefer a change to the design or contract that makes the case disappear
+    over handling added at the line where you noticed it. For a rare or
+    out-of-flow case, recommend the cheapest safe behavior: a clear failure
+    and no partial state. Do not recommend new options, modes,
+    configuration, or features.
+  - Do not ask for more tests, fixtures, or adversarial checks on behavior no
+    use case reaches.
+  - Do not manufacture findings. A short report on sound work is a good
+    report.
+
+Severity:
+  - BLOCKER — wrong behavior, or a violation of the contract or a pinned
+    spec, that a user in an in-scope use case would meet; a protected danger,
+    however rare; tests that do not pin the contract; a Deliverable or
+    Success Criterion not met; or a gating taste finding.
+  - SHOULD-FIX — a real defect met outside the main flows or at low cost to
+    the user, including a reachable case with no clear, safe failure.
+  - NIT — polish, and `unreached` notes.
 
 You may run focused tests or the step check to confirm state, and may use the
 project's `/code-review` skill. Do not run the full or deep gate: the
@@ -846,11 +972,13 @@ Return structured output with these exact sections:
 
 ## BLOCKERS
 
-Each finding: what is wrong, where (file:line), and a recommended fix.
+Each finding: the situation (who meets it, doing what), what is wrong, where
+(file:line), and a recommended fix.
 
 ## SHOULD-FIX
 
-Each finding: what is wrong, where (file:line), and a recommended fix.
+Each finding: the situation (who meets it, doing what), what is wrong, where
+(file:line), and a recommended fix.
 
 ## NITS
 
@@ -876,7 +1004,12 @@ If taste is sound, say so plainly.
 
 ## Test adequacy
 
+Judge adequacy for the behavior the use cases reach and the protected dangers
+in play. A missing test for a situation no one meets is not a gap, and a test
+that exists only for such a situation is a minimality finding.
+
 - Do visible tests trace to contract clauses?
+- Does a test follow each in-scope use case the way a user would?
 - For new or actively modified tests, does runner output describe the scenario
   and observable behavior? Are milestone, decision, phase, step, review, and
   amendment references kept out of display names? If provenance is present
@@ -904,12 +1037,18 @@ implementation agents.
 - Continue automatically / stop for operator approval / block until fixed
 - Reason:
 
-Distinguish clear fixes from judgment calls that need an operator decision. For
-each judgment call, return an internal decision packet with its origin/evidence,
-why it matters now, options and practical effects, a grounded current-project
-example or clearly labeled hypothetical, an evidence-backed recommendation or
-`no strong recommendation`, and the exact operator question. If the code is
-sound, say so plainly in the relevant sections.
+Distinguish clear fixes from judgment calls. Settle a judgment call yourself
+when the shared quality model's Resolving an open choice order allows it (the
+use cases in scope, the charter and scope, the architecture and established
+patterns, then ordinary good UX): give your recommendation and name the
+source that settled it. Only for a judgment call that order cannot settle,
+return an internal decision packet with the situation in the user's terms
+(who meets it, doing what, how often, and what they would see under each
+option), its origin/evidence, why it matters now, options and practical
+effects, a grounded current-project example or clearly labeled hypothetical,
+an evidence-backed recommendation or `no strong recommendation`, and the
+exact operator question. If the code is sound, say so plainly in the relevant
+sections.
 ```
 
 `{test_quality_clause}` is filled per step:
@@ -917,12 +1056,16 @@ sound, say so plainly in the relevant sections.
 - **Step 0:** `- Do the milestone task plan, implementation log, and test
   matrix faithfully translate the canonical tracker and pinned specs? Are the
   contract clauses, risk, test categories, deliverables, success criteria,
-  decisions, lifecycle metadata, and links complete and mutually consistent?`
+  decisions, lifecycle metadata, and links complete and mutually consistent?
+  Does the Contract say who it serves, and does each error case and matrix
+  row name a situation someone meets or a protected danger? Is anything
+  planned for a case no one reaches?`
 - **Step 1:** `- CRITICAL: do the phase-2 tests genuinely pin the contract?
   Are any trivial passes or under-constraining the implementation? Are any
   overconstraining it — freezing incidental representation (byte-exact
-  goldens, change-detector assertions) without a contract reason? Every
-  later step trusts these tests.`
+  goldens, change-detector assertions) without a contract reason? Do any
+  pin behavior for a situation no one meets? Every later step trusts these
+  tests.`
 - **Step 2:** `- Do the tests still meaningfully cover the implemented
   behavior?`
 
@@ -1008,7 +1151,10 @@ implementation instead of the user. Typical signs:
   - tests that prove internal mechanics in detail while no test follows a
     use case from start to finish the way its Flow describes;
   - strictness, precision, or generality beyond what any use case asks for,
-    paid for in complexity the user can see.
+    paid for in complexity the user can see;
+  - contract clauses, error handling, or tests for a situation no use case
+    reaches and no protected danger names (data loss or corruption,
+    security, privacy, permissions, money, irreversible actions).
 
 RULES FOR FINDINGS
 
@@ -1076,8 +1222,10 @@ For each in-scope use case: the test that follows it end to end, or `none`.
 - Continue automatically / stop for operator approval / block until fixed
 - Reason:
 
-Distinguish clear fixes from judgment calls that need an operator decision. For
-each judgment call, return an internal decision packet with its origin/evidence,
+Distinguish clear fixes from judgment calls. Settle a judgment call yourself
+when the use cases, the charter and scope, or ordinary good UX settle it, and
+name that source. Only for one they cannot settle, return an internal
+decision packet with the situation in the user's terms, its origin/evidence,
 why it matters now, options and their practical effect on the user, a grounded
 current-project example or clearly labeled hypothetical, an evidence-backed
 recommendation or `no strong recommendation`, and the exact operator question.

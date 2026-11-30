@@ -31,6 +31,25 @@ intent — list those in your return message for the operator.
 - Every phase in range has an accurate entry in the milestone log; the phase
   table is filled with status and date.
 
+## Reachability
+
+Apply the shared quality model's Reachability rule to what this step added.
+
+- Each contract clause, error case, test, and fixture added in this step
+  names its situation: who meets it, doing what, or which protected danger
+  it guards. Remove what names none, unless it is an agreed contract clause;
+  surface that one instead.
+- Each in-scope use case has a test that follows it the way a user would.
+- A rare or out-of-flow case has the cheapest safe behavior — a clear
+  message in the user's vocabulary and no partial state — and no dedicated
+  option, mode, or recovery path.
+- Every behavior choice settled without the operator is logged in the
+  milestone's Decisions with its situation and the source that settled it,
+  and listed in the return report under RESOLVED CHOICES.
+- A milestone contract that predates the `Who this serves` section is not
+  restructured after Phase 1; the use cases come from
+  `<project-path>use-cases.md` or labeled inferred use cases.
+
 ## Accuracy — code vs. spec
 
 - The implementation matches every pinned spec the milestone references
@@ -213,8 +232,9 @@ intent — list those in your return message for the operator.
 ## Return
 
 Report: issues found and fixed (with commits), the final test + quality-gate
-status, and anything surfaced for an operator decision. For each decision,
-include its inspected origin/evidence, why it matters now, options and practical
+status, RESOLVED CHOICES (each with its situation and the source that settled
+it), and anything surfaced for an operator decision. For each decision,
+include the situation in the user's terms, its inspected origin/evidence, why it matters now, options and practical
 effects, a grounded current-project example or clearly labeled hypothetical,
 an evidence-backed recommendation or `no strong recommendation`, and the exact
 operator question. This is an internal packet for the conductor, not a fixed

@@ -8,6 +8,71 @@ should define a contract, visible red tests or explicit checks, and the smallest
 useful set of technical gates and acceptance evidence appropriate to its risk
 level.
 
+## Reachability
+
+Work is owed to situations a person actually meets. Before spending work on a
+case — a contract clause, an error case, a test, a fixture, a review finding,
+or an operator question — name its situation: who meets it, doing what, and
+what it costs them if the product does nothing special for it. "Who" is the
+Actor of an in-scope use case, another named consumer such as an operator
+task or a later milestone, or a protected danger from the list below.
+
+Then treat the case by where it falls:
+
+- **Reached in an in-scope use case** — it is part of that use case. Handle
+  it in full: a contract clause, a test, and the behavior the Actor would
+  expect.
+- **Reachable, but rare or outside the use cases** — give it the cheapest
+  safe behavior: fail clearly in the user's vocabulary, leave no partial or
+  corrupted state, and stop. Add no dedicated mode, option, or recovery path,
+  and no test beyond the one that shows the safe failure. Where one catch-all
+  behavior covers several such cases, write one clause for all of them.
+- **No situation can be named** — leave it out. Write no clause, test,
+  fixture, or code for it, and do not raise it as a finding or a question.
+
+Protected dangers count even when they are rare, and naming the danger stands
+in for naming the user: loss or corruption of the user's data; security,
+privacy, and permissions; money; and actions that cannot be undone.
+
+Risk level still selects the gates. Reachability decides which cases those
+gates are spent on.
+
+### Resolving an open choice
+
+When a contract, a plan, or a review leaves a behavior choice open, resolve
+it from the product before treating it as a question. Work down this order
+and stop at the first source that settles it:
+
+1. the use cases in scope — Actor, Goal, Flow, UX notes, and Anti-use-cases
+   from `<project-path>use-cases.md`, or clearly labeled inferred use cases
+   when the project has none;
+2. the charter and scope — the problem, the target user, and what is out of
+   scope;
+3. the architecture and the established patterns in the code — how the
+   product already handles the same kind of situation;
+4. ordinary good UX for this kind of product — what the Actor would expect,
+   the least surprising behavior, the safe default.
+
+Record the choice and the source that settled it wherever the workflow
+records decisions, and report it at the workflow's next report so the
+operator can overturn it. It is an operator question only when these sources
+leave options that give the user materially different outcomes, or when the
+choice changes milestone scope, is expensive to reverse, or touches a
+protected danger. A choice that turns on an implementation detail the user
+never sees is not an operator question: take the simplest option that fits
+the architecture.
+
+### What reachability does not change
+
+Reachability never lowers the bar on what is in scope: behavior a use case
+reaches must be correct, tested, and reviewed in full.
+
+It does not reopen what is already agreed. A clause in a contract written
+before this rule, or already approved by the operator, stays binding until
+the contract owner changes it. A clause that fails this test is raised as a
+technical-overfit finding or a contract-change proposal, never dropped
+silently.
+
 ## Test layers
 
 | Layer | Purpose | Examples | Typical timing |
@@ -428,6 +493,10 @@ produces must trace forward to a consumer.
 - Every produced output — return value, field, parameter, threaded context,
   doc section — names its consumer: a downstream step, a contract clause, an
   observable behavior, or an explicit audit need.
+- A contract clause is itself an output. A new or actively modified clause
+  names its situation under [Reachability](#reachability): a use case, a
+  named consumer, or a protected danger. "The contract says so" is demand
+  only for a clause that names one.
 - A public output that is neither named in the contract nor asserted by a
   visible test is speculative.
 - Speculative outputs are permitted only as logged decisions naming the
@@ -454,7 +523,8 @@ preserve without question.
   observable outputs and flags anything produced but never consumed.
 - Review checks the inverse of completeness: everything demanded is present,
   and everything present is demanded (traceable to a contract clause, a
-  visible test, or a ledger entry).
+  visible test, or a ledger entry), with each new clause traceable to a
+  situation someone meets.
 - Simplify removes dead information flow. When a dead output is contractual,
   simplify surfaces a contract-change proposal instead of removing it
   unilaterally.
@@ -522,5 +592,8 @@ preserve without question.
 - Do not treat green visible tests as sufficient when the risk level requires
   or project policy selects deeper gates.
 - Do not allow simplification to reduce test adequacy silently.
+- Do not use Reachability to skip a protected danger, to leave a reachable
+  case without its safe failure, or to drop an agreed contract clause
+  without the contract owner.
 - Do not retry a test that fails under concurrency until it passes, and do not
   present a reused gate result as a fresh run.

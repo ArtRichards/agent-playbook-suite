@@ -195,6 +195,13 @@ before asking the operator for input. Resolve objective questions from that
 evidence when the workflow permits it; do not add approval gates for routine,
 reversible work.
 
+Before asking how the product should behave, try to settle it from the use
+cases, the charter and scope, the architecture and existing patterns, and
+ordinary good UX, in that order. Record a choice settled that way with its
+source and report it. Do not build, test, or ask about a case no user can be
+named for; give a rare case the cheapest safe behavior. Data loss, security,
+money, and irreversible actions count even when rare.
+
 When a question, clarification, approval, or decision is necessary, explain in
 plain language where it came from, why it is needed now, and what the answer
 changes in practice. Include a concise project-grounded example, or a clearly

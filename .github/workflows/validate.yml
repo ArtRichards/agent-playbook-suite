@@ -314,6 +314,8 @@ jobs:
               "`disproven` only by use-case evidence",
               "`fixed`",
               "`disproven`",
+              "`not warranted`",
+              "`not warranted` has limits",
               "`operator decision`",
               "Do not run a routine second review",
               "correcting checkpoint cannot contain its own commit hash",
@@ -441,6 +443,113 @@ jobs:
               "If exactly one provider mechanism",
               "falls back to the Claude family",
           )
+          PY
+
+      - name: Validate reachability and user-first resolution
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          skills = Path("plugins/agent-playbook-suite/skills")
+          shared = skills / "_shared" / "references"
+          ship = skills / "ship-milestone"
+          create = skills / "create-milestones"
+
+          def require(path, *terms):
+              if not path.exists():
+                  raise SystemExit(f"Missing required workflow file: {path}")
+              text = " ".join(path.read_text(encoding="utf-8").split())
+              missing = [term for term in terms if term not in text]
+              if missing:
+                  raise SystemExit(f"{path} missing reachability terms: {missing}")
+
+          require(
+              shared / "agentic-quality-model.md",
+              "## Reachability",
+              "who meets it, doing what",
+              "cheapest safe behavior",
+              "No situation can be named",
+              "Protected dangers count even when they are rare",
+              "### Resolving an open choice",
+              "ordinary good UX",
+              "so the operator can overturn it",
+              "stays binding until the contract owner changes it",
+              "A contract clause is itself an output",
+          )
+          require(
+              shared / "operator-interaction.md",
+              "agentic-quality-model.md#resolving-an-open-choice",
+              "the situation in the user's terms",
+              "do not ask it",
+          )
+          require(
+              ship / "SKILL.md",
+              "Decide from the product, record, and report",
+              "`RESOLVED CHOICES`",
+              "every blocker closed `not warranted`",
+              "names the situation that needs the thing kept",
+          )
+          require(
+              ship / "references" / "review-protocol.md",
+              "never available for a protected danger",
+              "a `gate-B<n>` blocker",
+              "a product-use blocker",
+              "on a High-risk milestone it needs the operator's approval",
+          )
+          prompts = ship / "references" / "agent-prompts.md"
+          require(
+              prompts,
+              "RESOLVED CHOICES",
+              "`Who this serves`",
+              "{project_path}use-cases.md",
+              "RULES FOR FINDINGS",
+              "State the situation for every finding",
+              "Do not manufacture findings",
+              "marked `unreached`",
+              "existing contract clauses stay binding",
+              "add them even if older milestones predate that section",
+          )
+          require(
+              ship / "references" / "consistency-check.md",
+              "## Reachability",
+              "RESOLVED CHOICES",
+              "predates the `Who this serves` section",
+          )
+          require(
+              skills / "sync-and-commit" / "SKILL.md",
+              "`not warranted` with its recorded Reachability reason",
+          )
+          require(
+              create / "references" / "milestone-playbook.md",
+              "### Who this serves",
+              "Write the contract from the user inward",
+              "Older and newer projects",
+              "not applicable — no in-scope situation",
+              "Never edit an archived milestone to add any of this",
+              "Everything else — catch-all safe behavior",
+          )
+          require(
+              create / "references" / "tdd-phases.md",
+              "Fill `Who this serves` first",
+              "Each error case names a situation someone meets",
+          )
+          require(create / "SKILL.md", "Work follows the user")
+
+          prompt_text = prompts.read_text(encoding="utf-8")
+          planner = prompt_text.split("## Planning agent", 1)[1].split(
+              "## Implementation agent", 1
+          )[0]
+          for stale in (
+              "surface every ambiguity, missing decision",
+          ):
+              if stale in " ".join(planner.split()):
+                  raise SystemExit(f"Stale exhaustive-question wording: {stale}")
+          matrix = (create / "references" / "milestone-playbook.md").read_text(
+              encoding="utf-8"
+          )
+          for stale in ("| Success path |", "| Idempotency/retry/state |"):
+              if stale in matrix:
+                  raise SystemExit(f"Matrix template still pre-seeds: {stale}")
           PY
 
       - name: Validate semantic milestone tracker contract

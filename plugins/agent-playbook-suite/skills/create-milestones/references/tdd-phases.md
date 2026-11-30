@@ -58,6 +58,14 @@ phase.
   deep gate blocks milestone completion. Reuse a gate result while no gate
   input has changed, and say when a result is reused. Record each
   concurrent command's output, exit status, and duration separately.
+- Work follows the user (see the shared quality model's Reachability): every
+  contract clause, error case, test, and fixture names its situation — who
+  meets it, doing what — or the protected danger it guards. A case an
+  in-scope use case reaches is handled in full; a rare or out-of-flow case
+  gets the cheapest safe behavior; a case no one can be named for gets
+  nothing. Settle an open behavior choice from the use cases, the charter
+  and scope, the architecture, and ordinary good UX before asking, and
+  record the choice with its source.
 - Taste is part of the quality model (see the shared quality model's
   Taste model): taste anchors are recorded at Phase 1, honored during
   implementation, and every taste finding raised in review is triaged —
@@ -89,14 +97,22 @@ phase.
 ## Phase 1 — Define Contract
 
 - **Objective:** Specify the behavior contract before tests or
-  implementation: intended behavior, scope, facts, assumptions,
-  ambiguities, inputs, outputs, invariants, error cases,
+  implementation, from the user inward: who the milestone serves and
+  what they are doing, then the intended behavior, scope, facts,
+  assumptions, ambiguities, inputs, outputs, invariants, error cases,
   non-functional constraints, acceptance examples, forbidden
-  shortcuts, test hooks, and risk level.
-- **Activities:** Fill the milestone doc's `Contract`, `Risk
-  Level`, `Test Strategy For This Milestone`, and initial `Test
-  Matrix` sections; separate facts from assumptions; resolve or
-  mark ambiguities for operator decision; identify visible test
+  shortcuts, test hooks, and risk level that those situations call for.
+- **Activities:** Fill `Who this serves` first, from
+  `<project-path>use-cases.md` or labeled inferred use cases, adding the
+  section when an older milestone doc lacks it; fill the milestone doc's
+  `Contract`, `Risk Level`, `Test Strategy For This Milestone`, and
+  initial `Test Matrix` sections for the situations it names, writing
+  `not applicable` under a heading no situation calls for; write each
+  error case as a situation someone meets and give the rest one
+  catch-all safe behavior; separate facts from assumptions; resolve
+  ambiguities with the shared quality model's Resolving an open choice
+  order and record the source, marking for operator decision only what
+  that order cannot settle; identify visible test
   hooks, hidden/generalization categories, adequacy checks, and
   mock policy; record taste anchors per the shared quality model
   (reference modules the change should read like, in-project
@@ -107,9 +123,13 @@ phase.
   invariants, error cases, and non-functional constraints made
   testable; no business logic yet.
 - **Exit:**
-  - [ ] Behavior contract exists.
+  - [ ] Behavior contract exists and says who it serves: the use cases in
+        scope (or labeled inferred ones) and any protected danger in play.
   - [ ] Facts and assumptions are separated.
-  - [ ] Ambiguities are resolved or marked for operator decision.
+  - [ ] Ambiguities are resolved with a recorded source, or marked for
+        operator decision when the resolution order cannot settle them.
+  - [ ] Each error case names a situation someone meets; the rest share one
+        catch-all safe behavior.
   - [ ] Public inputs, outputs, invariants, and error cases are testable.
   - [ ] Non-functional constraints are recorded or explicitly marked not applicable.
   - [ ] Taste anchors are recorded or explicitly marked not applicable.
@@ -148,8 +168,9 @@ phase.
   milestone Decisions section, test matrix, or a nearby resolvable
   comment or doc; do not require repository-wide renaming;
   choose cases that reject a plausible wrong result under the shared model's
-  Check calibration rule; add negative and boundary cases where they clarify
-  the contract or cover meaningful risk; propose hidden/generalization categories
+  Check calibration rule; add negative and boundary cases for situations the
+  contract names, where they clarify the contract or cover meaningful risk,
+  and none for a case no one meets; propose hidden/generalization categories
   separately; justify any new mocks; write each new or actively modified
   test to be parallel-safe under the shared quality model (a free port, its
   own temporary directory and data, no dependence on order or on another
@@ -163,7 +184,10 @@ phase.
   - [ ] Each changed public behavior is pinned by a visible product
         test, explicit check, or logged acceptance rationale.
   - [ ] Each selected non-product gate has an explicit check.
-  - [ ] Negative and boundary cases exist where applicable.
+  - [ ] Each in-scope use case has a test that follows it the way a user
+        would.
+  - [ ] Negative and boundary cases exist for the situations the contract
+        names, and only for those.
   - [ ] Checks constrain intended behavior, not incidental
         representation (no byte-exact goldens or change-detector
         assertions without a contract reason).
@@ -184,8 +208,10 @@ phase.
 
 - **Objective:** Provide synthetic data/builders to exercise the
   tests.
-- **Activities:** Add representative, boundary, malformed,
-  adversarial, and realistic fixtures where applicable; cover the
+- **Activities:** Add realistic and representative fixtures for the
+  in-scope use cases first, then boundary, malformed, and adversarial
+  fixtures for the situations and protected dangers the contract names;
+  cover the
   enums / statuses / variants required by the changed behavior; ensure correctness for money,
   date-handling, edge sizes; add at least one real-path fixture
   where mocks are used; give each test its own mutable data, and build an

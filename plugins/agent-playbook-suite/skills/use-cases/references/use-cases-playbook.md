@@ -122,6 +122,13 @@ drafting a matrix and records the mapping on both sides. Tests
 focus primarily on the use cases; checks that pin incidental
 representation come second, if at all.
 
+The use cases also decide what a milestone contract contains. Each
+contract opens with a `Who this serves` section naming the use
+cases in scope, and under the shared quality model's Reachability
+rule a case no Actor meets earns no clause, test, or operator
+question. Keep each Flow and its UX notes concrete enough to
+settle an open behavior choice without asking.
+
 ### 6. Maintain
 
 - Note the exploration outcome in `<project-path>foundation-log.md` when run as
