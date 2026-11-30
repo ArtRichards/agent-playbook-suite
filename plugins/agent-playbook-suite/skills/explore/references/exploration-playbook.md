@@ -694,7 +694,7 @@ Use the host's available worker mechanism without changing the protocol:
 
 - In Codex, use collaboration workers such as `spawn_agent` and collect their
   returned reports; use follow-up messaging only to request missing evidence.
-  For the fresh advisor and challenger, use `gpt-6-astra` with `xhigh`
+  For the fresh advisor and challenger, use `gpt-6.2-astra` with `xhigh`
   reasoning when available; record any substituted effective model. Use the
   advisor only at the escalation point, not as a routine vote.
 - In Claude Code, use the available Agent/Task mechanism with fresh worker

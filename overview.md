@@ -40,14 +40,14 @@ of the work.
 
 | Skill | Responsibility |
 |---|---|
-| [`project-foundation`](https://github.com/ArtRichards/project-foundation) | Establish charter, scope, architecture, readiness, quality strategy, milestone plan, and agent context. |
+| [`project-foundation`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/project-foundation) | Establish charter, scope, architecture, readiness, quality strategy, milestone plan, and agent context. |
 | [`use-cases`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/use-cases) | Record how people should use the result so milestone tests start from user-visible behavior. |
 | [`explore`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/explore) | Compare genuinely uncertain implementation routes using repository evidence and bounded probes. |
 | [`manage-milestone-tracker`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/manage-milestone-tracker) | Insert, reorder, pause, resume, cancel, and select semantic milestones without implementing them. |
-| [`create-milestones`](https://github.com/ArtRichards/create-milestones) | Materialize and advance a milestone interactively through the ten TDD phases. |
-| [`ship-milestone`](https://github.com/ArtRichards/ship-milestone) | Conduct an eligible milestone autonomously through planning, implementation, review, simplification, and closeout. |
-| [`sync-and-commit`](https://github.com/ArtRichards/sync-and-commit) | Verify code, docs, tracker, and git state, then commit and push safely. |
-| [`simplify`](https://github.com/ArtRichards/simplify) | Reduce unnecessary complexity after behavior is green, without changing the contract. |
+| [`create-milestones`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/create-milestones) | Materialize and advance a milestone interactively through the ten TDD phases. |
+| [`ship-milestone`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/ship-milestone) | Conduct an eligible milestone autonomously through planning, implementation, review, simplification, and closeout. |
+| [`sync-and-commit`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/sync-and-commit) | Verify code, docs, tracker, and git state, then commit and push safely. |
+| [`simplify`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/simplify) | Reduce unnecessary complexity after behavior is green, without changing the contract. |
 
 `explore` is optional and cross-cutting. It runs only when direct inspection or
 a cheap probe leaves a named, acceptance-relevant technical decision
@@ -55,10 +55,12 @@ unresolved. It does not produce mergeable production implementation.
 
 ## Adoption and installation
 
-Install the current CLI from PyPI:
+Install the current CLI from PyPI. `pipx` is the recommended installer
+(`brew install pipx` on macOS, `sudo apt install pipx` on Debian or Ubuntu);
+`uv tool install docs-cli` also works:
 
 ```bash
-python3 -m pip install --upgrade docs-cli
+pipx install docs-cli
 docs --version
 ```
 

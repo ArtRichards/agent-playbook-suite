@@ -68,22 +68,36 @@ complete or work shaped around the implementation instead of that user.
 
 The plugin provides the `docs` skill instructions, but the workflow also calls
 the `docs` command. Install the published `docs-cli` package from PyPI before
-using the suite:
+using the suite. `pipx` is the recommended installer: it gives the CLI its own
+environment and puts `docs` on `PATH`.
 
 ```bash
-python3 -m pip install --upgrade docs-cli
+pipx install docs-cli
 docs --version
 ```
+
+If `pipx` is not installed, install it first, then run `pipx ensurepath` and
+open a new shell:
+
+- macOS: `brew install pipx`
+- Debian or Ubuntu: `sudo apt install pipx`
+
+`uv tool install docs-cli` is an equivalent alternative. Inside a virtual
+environment, `python3 -m pip install --upgrade docs-cli` also works. Avoid a
+bare `pip install` into the system Python: Homebrew, Debian, and Ubuntu Pythons
+typically refuse it, and the `python3` that ships with Apple's developer tools
+can be older than the required version.
 
 Always run the newest `docs-cli`. The suite ships its bundled `docs` skill
 vendored from a specific release, and that skill is generated from the same
 `docs-cli` it is paired with, so the skill instructions always match the `docs`
 command they call. There is no separate older floor to track: keeping the CLI
-current (re-run the `--upgrade` command above) is the only supported
+current (`pipx upgrade docs-cli`, `uv tool upgrade docs-cli`, or the pip
+`--upgrade` command in a virtual environment) is the only supported
 configuration.
 
-Use Python 3.11 or newer. A virtual environment or `pipx` is fine as long as
-the resulting `docs` command is on `PATH` for the agent session.
+docs-cli requires Python 3.11 or newer. Whichever installer you use, the
+resulting `docs` command must be on `PATH` for the agent session.
 
 ## Install In Codex
 
@@ -98,7 +112,7 @@ codex plugin add agent-playbook-suite@agent-playbook-suite
 To refresh the marketplace later:
 
 ```bash
-python3 -m pip install --upgrade docs-cli
+pipx upgrade docs-cli
 codex plugin marketplace upgrade agent-playbook-suite
 ```
 
@@ -124,7 +138,7 @@ claude plugin install agent-playbook-suite@agent-playbook-suite
 To refresh later:
 
 ```bash
-python3 -m pip install --upgrade docs-cli
+pipx upgrade docs-cli
 claude plugin marketplace update agent-playbook-suite
 claude plugin update agent-playbook-suite@agent-playbook-suite
 ```

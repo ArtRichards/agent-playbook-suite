@@ -22,14 +22,23 @@ earns that cost.
 ## Try it
 
 ```sh
-python3 -m pip install --upgrade docs-cli
+pipx install docs-cli
+docs --version
 claude plugin marketplace add ArtRichards/agent-playbook-suite
 claude plugin install agent-playbook-suite@agent-playbook-suite
 ```
 
-Prefer an isolated environment? Use `pipx install docs-cli`, or
-`pipx upgrade docs-cli` for an existing pipx install. Make sure `docs` is on
-`PATH` for the agent session.
+No `pipx` yet? On macOS run `brew install pipx`; on Debian or Ubuntu run
+`sudo apt install pipx`. Then run `pipx ensurepath` and open a new shell.
+`uv tool install docs-cli` works the same way. Either one installs the PyPI
+package into its own environment and puts `docs` on `PATH`, where the agent
+session needs it. To update later, run `pipx upgrade docs-cli`.
+
+docs-cli needs Python 3.11 or newer. Skip a bare `pip install` into the system
+Python: Homebrew, Debian, and Ubuntu Pythons typically refuse it, and the
+`python3` that ships with Apple's developer tools can be older than 3.11.
+Inside a virtual environment, `python3 -m pip install --upgrade docs-cli` is
+fine.
 
 (Codex: `codex plugin marketplace add ArtRichards/agent-playbook-suite --ref main`, then `codex plugin add agent-playbook-suite@agent-playbook-suite`.)
 
@@ -56,7 +65,7 @@ is genuinely uncertain.
 
 **3. Keep identity separate from order with [`manage-milestone-tracker`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/manage-milestone-tracker).** Use it for direct tracker operations; foundation and both delivery drivers enforce the same contract. Milestones use stable slugs such as `fetch-and-parse`; `milestone-plan.md` stores order, state, and dependencies. Reordering changes an integer; inserting adds a row without renaming existing files or branches. Both delivery skills derive `next` from the same eligible rows.
 
-**4. Run each milestone with `create-milestones` or [`ship-milestone`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/ship-milestone).** Both use ten phases: define the contract, write RED tests, create fixtures, capture the RED baseline, update base interfaces, implement the core path, update wrappers, run GREEN, integrate and dogfood, then finish quality, docs, and refactoring. Pure refactors may use adequate existing GREEN tests as the baseline, with the same review and approval checkpoints. `create-milestones` asks you to confirm each phase. `ship-milestone` runs up to four autonomous steps: Step 0 creates missing artifacts when needed; Step 1 runs phases 1–4; Step 2 runs phases 5–10; Step 3 simplifies and closes. Its conductor runs on Claude Fable 5.1 (Claude Code's `fable` alias) and delegates to fresh sub-agents on stacked branches: Claude Opus 5.5 through the `opus` alias, or GPT-6 Astra (`gpt-6-astra`) in Codex, both at `xhigh` reasoning. If a host substitutes a model, the run records the substitution instead of claiming the requested model ran. Steps 0–2 attempt isolated Claude- and GPT-family reviews, and nothing merges to `main` without you.
+**4. Run each milestone with `create-milestones` or [`ship-milestone`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/ship-milestone).** Both use ten phases: define the contract, write RED tests, create fixtures, capture the RED baseline, update base interfaces, implement the core path, update wrappers, run GREEN, integrate and dogfood, then finish quality, docs, and refactoring. Pure refactors may use adequate existing GREEN tests as the baseline, with the same review and approval checkpoints. `create-milestones` asks you to confirm each phase. `ship-milestone` runs up to four autonomous steps: Step 0 creates missing artifacts when needed; Step 1 runs phases 1–4; Step 2 runs phases 5–10; Step 3 simplifies and closes. Its conductor runs on Claude Fable 5.2 (Claude Code's `fable` alias) and delegates to fresh sub-agents on stacked branches: Claude Opus 5.5 through the `opus` alias, or GPT-6.2 Astra (`gpt-6.2-astra`) in Codex, both at `xhigh` reasoning. If a host substitutes a model, the run records the substitution instead of claiming the requested model ran. Steps 0–2 end with isolated Claude- and GPT-family technical reviews plus a product-use review, and nothing merges to `main` without you.
 
 **5. Wrap every step with [`sync-and-commit`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/sync-and-commit).** It verifies the work against the milestone and tracker, syncs the docs tree to reality, commits, and pushes when the current feature branch, remote, and project policy allow it. It does not bypass git hooks on its own and never pushes `main`. If the docs disagree with the code, its commit does not happen.
 
@@ -103,7 +112,7 @@ The workflow records decisions, plans, phase results, and open questions as they
 
 Three more reasons the structure earns its keep:
 
-- **Independent, cross-provider review.** At the end of Steps 0–2, `ship-milestone` freezes one evidence packet and independently attempts one fresh Claude-family and one fresh GPT-family reviewer, Opus 5.5 and GPT-6 Astra by default. Neither sees the other's conclusions first. If one provider is unavailable, it uses one reviewer from the available provider, not a same-provider substitute. A third reviewer gets the same packet and a different job: walk the milestone's use cases as the user, on paper at Steps 0 and 1 and by running the built work at Step 2, and flag anything that is correct by its contract but shaped around the implementation instead of that user. It prefers GPT and falls back to Claude, because for that review the lens matters more than the provider. Blockers must be fixed, disproven with evidence, or routed to you. Review repeats only when evidence cannot close a concern, a correction materially changes the approach, or concerns conflict.
+- **Independent, cross-provider review.** At the end of Steps 0–2, `ship-milestone` freezes one evidence packet and independently attempts one fresh Claude-family and one fresh GPT-family reviewer, Opus 5.5 and GPT-6.2 Astra by default. Neither sees the other's conclusions first. If one provider is unavailable, it uses one reviewer from the available provider, not a same-provider substitute. A third reviewer gets the same packet and a different job: walk the milestone's use cases as the user, on paper at Steps 0 and 1 and by running the built work at Step 2, and flag anything that is correct by its contract but shaped around the implementation instead of that user. It prefers GPT and falls back to Claude, because for that review the lens matters more than the provider. Blockers must be fixed, disproven with evidence, or routed to you. Review repeats only when evidence cannot close a concern, a correction materially changes the approach, or concerns conflict.
 - **Tests tied to behavior.** Tests should catch wrong behavior and survive safe refactors. Freeze exact bytes only when those bytes are part of the contract. Risk and concrete gaps determine additional validation.
 - **No dead artifacts.** Every doc, log, and phase output is supposed to have a live downstream consumer — a demand-driven chain the suite calls information liveness. A milestone contract feeds the test matrix; the status file feeds the next session; a decision note feeds the reviewer. An artifact nobody reads is not neutral; it is a smell: either it is missing a consumer or it should not exist. This is the same discipline that makes a week-later handoff cheap, applied to the docs themselves.
 
@@ -205,21 +214,21 @@ The test that matters: can a fresh session pick up your project without you expl
 
 ## Try it on a real project
 
-Install the current CLI from PyPI with pip below, or use
-`pipx install docs-cli` for an isolated install (`pipx upgrade docs-cli` to
-update it). Then install Agent Playbook Suite from this repository's Codex or
-Claude Code marketplace:
+Install the current CLI from PyPI with `pipx`, or with
+`uv tool install docs-cli`; the setup notes for macOS and Linux are under
+[Try it](#try-it). Then install Agent Playbook Suite from this repository's
+Claude Code or Codex marketplace:
 
 ```sh
-python3 -m pip install --upgrade docs-cli
-
-# Codex
-codex plugin marketplace add ArtRichards/agent-playbook-suite --ref main
-codex plugin add agent-playbook-suite@agent-playbook-suite
+pipx install docs-cli
 
 # Claude Code
 claude plugin marketplace add ArtRichards/agent-playbook-suite
 claude plugin install agent-playbook-suite@agent-playbook-suite
+
+# Codex
+codex plugin marketplace add ArtRichards/agent-playbook-suite --ref main
+codex plugin add agent-playbook-suite@agent-playbook-suite
 ```
 
 Restart the agent so the newly installed skill index is loaded.
