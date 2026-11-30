@@ -512,7 +512,7 @@ the use-cases doc's test-matrix table.
 - Step check command and measured time:
 - Full-gate and deep-gate measured time against the project budget:
 - New tests that are not independent, their shared resource, and isolation class:
-- Browser check (screens, result, screenshot location) or `not applicable`:
+- Browser check (screens, result, screenshot location, measured time against its budget) or `not applicable`:
 EOF
 ```
 

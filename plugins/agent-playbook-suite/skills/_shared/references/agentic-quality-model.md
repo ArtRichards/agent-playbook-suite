@@ -253,15 +253,21 @@ complete without a green result that applies to its final commit.
 
 ### Run-time budget
 
-Record the measured duration of the step check, the full gate, and the deep
-gate in the project's runbook, and set a budget for each in the test strategy.
+Record the measured duration of the step check, the full gate, the deep
+gate, and each acceptance browser check in the project's runbook, and set a
+budget for each in the test strategy.
 Unless the strategy says otherwise, the step-check budget is about one minute.
-When a gate exceeds its budget, or grows materially from one milestone to the
-next, record a follow-up; a repeated overrun becomes a milestone of its own.
+When any of them exceeds its budget, or grows materially from one milestone to
+the next, record a follow-up; a repeated overrun becomes a milestone of its
+own.
 
-Once a suite runs in parallel, its longest single unit sets the floor. Report
-the slowest files with each full run, split the long ones, and pay builds and
-shared fixtures once per run.
+Once a run is parallel, its longest single unit sets the floor. This holds
+for the full gate, the deep gate, and the browser check alike. Report the
+slowest test files with each full and deep run, and the slowest flows with
+each browser check; split the long ones, and pay builds and shared fixtures
+once per run. Running a gate less often does not make it shorter: a deep gate
+or a browser check that is over budget needs its long units split or its
+flows run at the same time.
 
 ### Shared hosts
 

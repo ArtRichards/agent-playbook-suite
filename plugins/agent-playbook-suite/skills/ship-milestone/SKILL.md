@@ -454,7 +454,8 @@ run first-hand:
 Report the branch stack, shipped behavior, decisions/questions and answers,
 reviewer identities/unavailability, blocker dispositions, push status,
 archive preview/apply evidence, verification, and the measured step-check,
-full-gate, and deep-gate run times against the project's budget. Leave branches for operator
+full-gate, deep-gate, and browser-check run times against the project's
+budget. Leave branches for operator
 review and merge; never merge to `main`.
 
 ## Triage rules

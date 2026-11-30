@@ -207,6 +207,8 @@ jobs:
               "Never present it as a fresh run",
               "never across the phase order",
               "An absent check is never green",
+              "for the full gate, the deep gate, and the browser check alike",
+              "each acceptance browser check in the project's runbook",
           )
           require(
               skills / "ship-milestone" / "references" / "agent-prompts.md",
@@ -250,6 +252,7 @@ jobs:
               "## Browser checks",
               "**Run times and concurrency**",
               "**Browser tooling**",
+              "| Browser check |",
           )
           require(
               skills / "project-foundation" / "references" / "claude-md-template.md",
