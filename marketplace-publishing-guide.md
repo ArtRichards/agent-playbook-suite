@@ -256,19 +256,31 @@ Validate the Claude marketplace and plugin:
 claude plugin validate .
 ```
 
-The system `plugin-creator` validator treats every directory below `skills/` as
-a skill, while this bundle intentionally keeps non-skill references in
-`skills/_shared/`. When that validator is available, run it against a disposable
-staged copy without `_shared`; the actual-tree payload checks above and the
-marketplace smoke test still own the `_shared` invariant and installed-reference
-check:
+Codex has no plugin validation command. Earlier Codex releases bundled a
+`plugin-creator` system skill that carried a `validate_plugin.py` script.
+Codex 0.172.0 does not ship that skill, and the upstream `plugin-creator`
+skill (`openai/skills`, `openai/plugins`) contains only a scaffolder, so the
+script is not a release requirement and cannot be installed from upstream.
+The Codex side of the plugin is covered by the manifest JSON check and the
+payload-shape check above, and by the Codex marketplace smoke test below,
+which installs the plugin and confirms the installed files.
+
+On a host that still has the old script, it may be run as an extra check. It
+treats every directory below `skills/` as a skill, while this bundle
+intentionally keeps non-skill references in `skills/_shared/`, so run it
+against a disposable staged copy without `_shared`:
 
 ```bash
-tmp="$(mktemp -d)"
-cp -R plugins/agent-playbook-suite "$tmp/plugin"
-rm -rf "$tmp/plugin/skills/_shared"
-python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/plugin-creator/scripts/validate_plugin.py" "$tmp/plugin"
-rm -rf "$tmp"
+validator="${CODEX_HOME:-$HOME/.codex}/skills/.system/plugin-creator/scripts/validate_plugin.py"
+if [ -f "$validator" ]; then
+  tmp="$(mktemp -d)"
+  cp -R plugins/agent-playbook-suite "$tmp/plugin"
+  rm -rf "$tmp/plugin/skills/_shared"
+  python3 "$validator" "$tmp/plugin"
+  rm -rf "$tmp"
+else
+  echo "plugin-creator validator not present; skipped"
+fi
 ```
 
 Refresh this docs tree:
