@@ -195,7 +195,8 @@ docs INDEX in lockstep. Continue to run every docs-cli command from the
 resolved `{docs_root}`; use `docs index .` and `docs check .`. Preserve the
 active row's semantic slug, Order, State,
 dependencies, and Notes. Append the implementation log's next numbered
-`Step 0 review-pass-NNN` entry with the Claude and GPT slots set to `pending`.
+`Step 0 review-pass-NNN` entry with the Claude, GPT, and product-use slots set
+to `pending`.
 Return its exact ledger location as the qualified implementation-log path plus
 the unique heading anchor; do not return a general Step 0 section. Confirm
 `docs check .` and the project checks are clean, then create a review-ready
@@ -569,7 +570,8 @@ labeled hypothetical, an evidence-backed recommendation or `no strong
 recommendation`, and the exact operator question.
 
 Append the implementation log's next numbered `review-pass` entry for
-{step_name}, with the Claude and GPT slots set to `pending`. If this is Step 1
+{step_name}, with the Claude, GPT, and product-use slots set to `pending`. If
+this is Step 1
 contract-change recovery, first follow the contract-rework ledger sequence
 handoff: the immediately preceding entry must be its newly closed
 `contract-rework`, not an overwritten earlier pass. Return the exact current
@@ -599,8 +601,8 @@ If an operator-owned choice is the only possible unlock, append the complete
 internal decision packet required above; do not return a bare question.
 ```
 
-Resume message (SendMessage to the same implementation agent after both
-provider attempts are terminal):
+Resume message (SendMessage to the same implementation agent after all three
+review slots are terminal):
 
 ```
 The isolated step reviews are terminal for the exact current pass at
@@ -620,9 +622,10 @@ PROVIDER ATTEMPTS:
 RECONCILED FINDINGS AND BLOCKER DISPOSITIONS:
 {review_findings}
 
-Taste findings are must-triage — never dropped. The conductor's fix/waive
-decision for each taste finding is included below. Apply the fixes, then
-record EVERY taste finding in a taste-triage table in the impl log's section
+Taste findings, and the product-use review's technical-overfit entries, are
+must-triage — never dropped. The conductor's fix/waive decision for each one
+is included below. Apply the fixes, then record EVERY taste finding and
+technical-overfit entry in a taste-triage table in the impl log's section
 for this step (finding | fixed/waived | reason).
 
 TASTE TRIAGE DECISIONS (conductor/operator — binding):
@@ -660,11 +663,12 @@ FINAL RE-REVIEW RESULTS AND DISPOSITIONS:
 The completed current pass is at {review_ledger_location}; this must be the
 qualified implementation-log path plus its unique heading anchor, not a broad
 Step section. Verify its predecessor chain is unbroken and all earlier entries
-and frozen packets remain preserved. Then verify that both provider
-slots for the original frozen packet are terminal, at least one review
-returned, every reviewer-labeled blocker has a completed disposition with
-evidence, every taste finding is fixed or waived with a reason, and every
-required re-review is complete.
+and frozen packets remain preserved. Then verify that the Claude, GPT, and
+product-use slots for the original frozen packet are terminal, at least one
+technical review returned, the product-use review returned, every
+reviewer-labeled blocker has a completed disposition with evidence, every
+taste finding and technical-overfit entry is fixed or waived with a reason,
+and every required re-review is complete.
 
 For each fixed blocker, write the correcting checkpoint hash returned by the
 prior resume into the ledger now that the hash is known. A commit is never
@@ -691,9 +695,10 @@ exists. Do not claim the step complete if its review-ledger gate fails.
 
 ## Fresh-eyes review agent
 
-Provider-neutral prompt used independently for each available reviewer after
-the retained writer returns. Reviews the exact frozen diff and does not edit
-code or docs.
+Provider-neutral prompt used independently for each available technical
+reviewer after the retained writer returns. Reviews the exact frozen diff and
+does not edit code or docs. The separate
+[product-use review](#product-use-review-agent) runs alongside it.
 
 ```
 You are an independent reviewer for {step_name} of semantic milestone
@@ -721,10 +726,10 @@ Review the exact frozen diff at {review_sha} against {base_sha}:
 
 The branch may move later; do not substitute its current tip for
 `{review_sha}` and do not incorporate uncommitted or later work. You are
-isolated from the other reviewer. Do not seek, infer, or use another review's
+isolated from the other reviewers. Do not seek, infer, or use another review's
 findings.
 
-This exact current pass's Claude and GPT slots are intentionally `pending` in
+This exact current pass's reviewer slots are intentionally `pending` in
 the pre-review commit. The conductor records their outcomes after the isolated
 reviews return; do not inspect an earlier pass as though it were current, and
 do not report the pending state itself as a defect.
@@ -838,6 +843,185 @@ sound, say so plainly in the relevant sections.
   later step trusts these tests.`
 - **Step 2:** `- Do the tests still meaningfully cover the implemented
   behavior?`
+
+## Product-use review agent
+
+Used for the one product-use reviewer per pass: GPT family by preference,
+Claude family as the fallback the review protocol allows. It gets the same
+frozen packet as the technical reviewers and a different job: it walks the
+milestone's use cases as the user. It does not edit code or docs.
+
+```
+You are the product-use reviewer for {step_name} of semantic milestone
+{milestone_slug} in the project at {project_root}. You did NOT build this
+work. Think deeply.
+
+Your job is different from the technical reviews running alongside you. They
+check correctness, test adequacy, and code quality; do not repeat that work.
+You answer one question: can the person this product is for do what they came
+to do, easily, with what this milestone delivers?
+
+Review as that person. Take the Actor from each use case below. Assume they
+know their own goal and domain, and nothing about how this project is built.
+Judge everything from where they stand.
+
+The owning project's docs-root-relative path is "{project_path}" (an empty
+string means the docs root). Its milestone artifact stem is "{artifact_stem}";
+the semantic slug remains {milestone_slug}.
+
+Read `{skill_dir}/../_shared/references/operator-interaction.md` when present.
+
+REVIEW PACKET (frozen by the conductor):
+{review_packet}
+
+CURRENT REVIEW PASS (qualified path plus unique heading anchor):
+{review_ledger_location}
+
+Review the exact frozen state at {review_sha}; the change under review is
+`git diff {base_sha}...{review_sha}`. The branch may move later; do not
+substitute its current tip for `{review_sha}` and do not incorporate
+uncommitted or later work. You are isolated from the other reviewers. Do not
+seek, infer, or use another review's findings. This pass's reviewer slots are
+intentionally `pending` in the pre-review commit; do not report that as a
+defect.
+
+USE CASES
+
+Read `{project_path}use-cases.md` when the packet names it. The use cases in
+scope are the primary use cases its Test-matrix mapping ties to this
+milestone, plus any the milestone doc names. Each one's Actor, Goal, Flow, and
+UX notes are your standard. Respect the Anti-use-cases: missing support for
+one is not a finding.
+
+If the project has no use-cases doc, derive the one to three most likely real
+uses of this milestone from the charter, scope, and milestone doc. State them
+at the top of your report, labeled as inferred, and review against those.
+
+WALK THROUGH EACH USE CASE
+
+{product_use_clause}
+
+At each step of the walk, note:
+  - what the user must type, choose, or supply, and whether they would know
+    it without reading source, internal docs, or milestone artifacts;
+  - what they get back, and whether it tells them what happened and what to
+    do next, in their own vocabulary;
+  - where they could plausibly go wrong, and whether the failure tells them
+    how to recover;
+  - how many steps, decisions, and concepts stand between them and their
+    goal, and which of those the product could have handled for them.
+
+LOOK FOR TECHNICAL OVERFIT
+
+This is work that is right by its own contract but shaped around the
+implementation instead of the user. Typical signs:
+  - internal identifiers, state names, file layouts, or project-process
+    vocabulary appearing in commands, options, output, errors, or user docs;
+  - options, modes, or configuration no use case needs, or required input
+    the product could infer or default;
+  - the common path costing as much effort as the rare one;
+  - an interface organized the way the code is organized instead of the way
+    the task is done;
+  - tests that prove internal mechanics in detail while no test follows a
+    use case from start to finish the way its Flow describes;
+  - strictness, precision, or generality beyond what any use case asks for,
+    paid for in complexity the user can see.
+
+RULES FOR FINDINGS
+
+  - Tie every finding to a use case and to the step in the walk where the
+    user hits it. A concern you cannot place at a moment in a real user's
+    flow is not a finding.
+  - Recommend the smallest change that removes the friction. Prefer removing,
+    defaulting, or renaming over adding. Do not propose new features.
+  - If you believe a use case itself is missing or wrong, do not review
+    against your own version. Raise it as a judgment call for the operator.
+  - Do NOT edit code or docs — review only.
+
+Severity:
+  - BLOCKER — an in-scope primary use case cannot be completed as its Flow
+    describes, completing it requires knowledge of internals, or the work
+    imposes friction its UX notes call unacceptable.
+  - SHOULD-FIX — the use case completes, but with avoidable steps, confusion,
+    or exposure to internals.
+  - NIT — wording and polish.
+
+Return structured output with these exact sections:
+
+## Use cases reviewed
+
+Each use case, its source (use-cases doc id, or `inferred`), and whether you
+observed it by running the product or reasoned about it from reading.
+
+## Walkthrough
+
+Per use case: the steps the user takes, what happens at each, and where the
+friction is. End each with one verdict: `completes easily`, `completes with
+friction`, or `does not complete`.
+
+## BLOCKERS
+
+Each finding: the use case and step, what the user experiences, where it
+comes from (file:line), and a recommended fix.
+
+## SHOULD-FIX
+
+Each finding: the use case and step, what the user experiences, where it
+comes from (file:line), and a recommended fix.
+
+## NITS
+
+Each finding: the use case and step, what the user experiences, where it
+comes from (file:line), and a recommended fix.
+
+## Technical overfit
+
+Each sign found, with what the user pays for it and what could be removed or
+hidden. A sign that stops a use case from completing belongs under BLOCKERS;
+reference it here. The rest are must-triage: the conductor decides fix or
+waive, and none may be silently dropped. If there is none, say so plainly.
+
+## Use-case coverage in tests
+
+For each in-scope use case: the test that follows it end to end, or `none`.
+
+## Risk-gate decision
+
+- Continue automatically / stop for operator approval / block until fixed
+- Reason:
+
+Distinguish clear fixes from judgment calls that need an operator decision. For
+each judgment call, return an internal decision packet with its origin/evidence,
+why it matters now, options and their practical effect on the user, a grounded
+current-project example or clearly labeled hypothetical, an evidence-backed
+recommendation or `no strong recommendation`, and the exact operator question.
+
+If the flow is easy and straightforward, say so plainly. Do not manufacture
+findings.
+```
+
+`{product_use_clause}` is filled per step:
+
+- **Step 0:** `Nothing is built yet. Walk each in-scope use case through the
+  milestone plan on paper: if the Deliverables and Success Criteria shipped
+  exactly as written, could the Actor complete the Flow? What would they still
+  be missing, and what is planned that no use case asks for? Does the test
+  matrix have, for each in-scope use case, a row that demonstrates it end to
+  end?`
+- **Step 1:** `The contract and failing tests exist; the behavior does not.
+  Walk each use case through the contract as the user will meet it: commands,
+  calls, inputs, outputs, errors. Is this the interface the Actor would want,
+  in their terms? Then read the tests: for each in-scope use case, is there a
+  test that follows its Flow from start to finish and would fail if the user
+  could not reach their goal? This is the cheapest point to change the
+  interface; say clearly if it should change.`
+- **Step 2:** `The work is built. Use it. From a clean starting state, follow
+  each use case's Flow using only what a real user has: user-facing docs, help
+  output, and the product's own messages. Run the real commands or calls; do
+  not read the code to find out what to do. Then make one or two mistakes a
+  real user plausibly would and see what happens. Report what you ran and what
+  you saw. If something cannot be run in your environment, say so and mark
+  that part of the walk as reasoned, not observed.`
 
 ## High-risk simplify review agent
 

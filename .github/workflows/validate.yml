@@ -217,6 +217,10 @@ jobs:
               "run the attempts sequentially",
               "use that report as the one GPT review",
               "second reviewer from the available family",
+              "exactly one fresh product-use reviewer",
+              "attempt it once on the Claude family",
+              "all three slots are terminal",
+              "`disproven` only by use-case evidence",
               "`fixed`",
               "`disproven`",
               "`operator decision`",
@@ -238,17 +242,23 @@ jobs:
               "{prior_review_ledger_location}",
               "exact current review-pass location",
               "CURRENT REVIEW PASS (qualified path plus unique heading anchor)",
+              "## Product-use review agent",
+              "{product_use_clause}",
+              "LOOK FOR TECHNICAL OVERFIT",
+              "Claude, GPT, and product-use slots",
           )
           require(
               ship / "references" / "consistency-check.md",
               "append-only review history",
               "immediately preceding entry is the newly closed `contract-rework`",
               "qualified implementation-log path plus its unique heading anchor",
+              "one product-use slot",
           )
           require(
               skills / "sync-and-commit" / "SKILL.md",
               "caller explicitly passes all three",
               "at least one provider-family review returned",
+              "the product-use review returned",
               "require the reviewed Phase 4 baseline",
               "Step 1 review-closure sync may record the reviewed baseline evidence",
               "`final-sync` is `ready`",
@@ -283,6 +293,11 @@ jobs:
                   raise SystemExit(
                       f"ship-milestone Step {number} does not route through "
                       "the shared review protocol"
+                  )
+              if "product-use" not in text:
+                  raise SystemExit(
+                      f"ship-milestone Step {number} does not run the "
+                      "product-use review"
                   )
 
           resume_text = section(ship_text, "### Resume detection", "### Step 0")
@@ -327,10 +342,14 @@ jobs:
               if stale in ship_text:
                   raise SystemExit(f"Stale single-review assumption: {stale}")
 
-          require(Path("overview.md"), "two initial independent review calls")
-          require(Path("blog-post.md"), "two initial review calls")
-          require(Path("site/blog.md"), "two initial review calls")
-          require(ship / "README.md", "If exactly one provider mechanism")
+          require(Path("overview.md"), "three initial independent review calls")
+          require(Path("blog-post.md"), "three initial review calls")
+          require(Path("site/blog.md"), "three initial review calls")
+          require(
+              ship / "README.md",
+              "If exactly one provider mechanism",
+              "falls back to the Claude family",
+          )
           PY
 
       - name: Validate semantic milestone tracker contract

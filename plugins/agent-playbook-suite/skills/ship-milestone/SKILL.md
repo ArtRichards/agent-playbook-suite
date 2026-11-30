@@ -1,6 +1,6 @@
 ---
 name: ship-milestone
-description: Autonomously claim and run one semantic milestone through all ten TDD phases, isolated Claude-family and GPT-family reviews at the end of Steps 0-2, simplification, and explicit archive closeout. Uses milestone-plan.md for identity, order, state, dependencies, and deterministic next-work selection; commits each step to its own branch. Use when the operator wants a milestone built end-to-end. Invoke as `/ship-milestone session-storage` or `/ship-milestone next milestone`.
+description: Autonomously claim and run one semantic milestone through all ten TDD phases, isolated Claude-family and GPT-family technical reviews plus a product-use review at the end of Steps 0-2, simplification, and explicit archive closeout. Uses milestone-plan.md for identity, order, state, dependencies, and deterministic next-work selection; commits each step to its own branch. Use when the operator wants a milestone built end-to-end. Invoke as `/ship-milestone session-storage` or `/ship-milestone next milestone`.
 ---
 
 # ship-milestone
@@ -97,8 +97,9 @@ Every heavyweight unit is a **fresh high-capability sub-agent**. For creation,
 planning, implementation, and simplification, prefer Codex `gpt-6-astra`
 `xhigh` or Claude Code's newest `opus` alias at `xhigh`. Record any effective
 substitution. Fresh agents rebuild from branch artifacts; reviewers follow the
-linked protocol and never fill a missing provider slot with a same-provider
-substitute.
+linked protocol and never fill a missing technical provider slot with a
+same-provider substitute; only the product-use slot may fall back from GPT to
+Claude.
 
 Run the conductor on Claude Code's `fable` alias (currently Claude Fable 5.1)
 or Codex `gpt-6-astra`, with high reasoning for triage.
@@ -121,8 +122,8 @@ operator reviews and merges the stack.
 Before the first branch, a retained **claim writer** serializes selection and
 changes the chosen tracker row from `planned` to `active`. Step 0, when needed,
 runs one **milestone-creation** agent followed by its end-of-step reviews.
-Steps 1 and 2 run **planning → implementation → isolated Claude/GPT review
-attempts**. Step 3 runs one **simplify-and-close** writer. When the stable
+Steps 1 and 2 run **planning → implementation → isolated Claude/GPT technical
+review attempts plus one product-use review**. Step 3 runs one **simplify-and-close** writer. When the stable
 contract and RED baseline exist and the
 shared quality model's high-threshold solution-uncertainty gates are met, an
 `explore` handoff runs before Step 2 implementation; it is not a routine fourth
@@ -230,10 +231,13 @@ On resume, start at the ledger's first incomplete state; do not repeat work.
 5. Run the [Step review protocol](references/review-protocol.md) against that
    frozen commit with the
    [fresh-eyes prompt](references/agent-prompts.md#fresh-eyes-review-agent) and
-   Step 0 test-quality clause.
+   Step 0 test-quality clause, plus the
+   [product-use prompt](references/agent-prompts.md#product-use-review-agent)
+   and its Step 0 clause.
 6. Follow the protocol's triage, retained-writer checkpoint, conditional
-   re-review, and resume-ledger rules. If no review returns, record both
-   unavailable outcomes and stop. Otherwise use the
+   re-review, and resume-ledger rules. If no technical review or no
+   product-use review returns, record the unavailable outcomes and stop.
+   Otherwise use the
    [finalization message](references/agent-prompts.md#step-review-finalization)
    to invoke `sync-and-commit` with explicit `ship-milestone Step 0` context.
 7. Step 1 now branches off `<project-branch-prefix><slug>/milestone-setup` instead of
@@ -313,7 +317,7 @@ remains in its history, but do not begin production implementation:
 1. Spawn a fresh planning agent for phases 1-4 with the exploration handoff and
    the exact contract gap. Triage any behavior or scope choice through the
    operator as usual.
-2. Run the ordinary Step 1 implementation, isolated two-provider review
+2. Run the ordinary Step 1 implementation, isolated step review
    protocol, triage, and risk-aware RED-baseline checkpoint on the corrected
    contract and tests. Log these as contract-rework entries rather than
    erasing the earlier phase history.
@@ -355,9 +359,12 @@ High-risk approval checkpoint applies to either baseline.
    [fresh-eyes prompt](references/agent-prompts.md#fresh-eyes-review-agent) and
    packet. For Step 1 the test-quality clause must specifically judge whether
    the phase-2 product tests or selected explicit non-product checks genuinely
-   pin the contract.
-6. Follow dual-result triage, retained-writer checkpoint, conditional re-review,
-   and resume rules. If no review returns, record both unavailable and stop. Otherwise use the
+   pin the contract. Run the
+   [product-use prompt](references/agent-prompts.md#product-use-review-agent)
+   with its Step 1 clause against the same packet.
+6. Follow the protocol's triage, retained-writer checkpoint, conditional
+   re-review, and resume rules. If no technical review or no product-use
+   review returns, record the unavailable outcomes and stop. Otherwise use the
    [finalization message](references/agent-prompts.md#step-review-finalization)
    to invoke `sync-and-commit` with explicit Step 1 context and the exact current
    qualified review-pass path#anchor; sync verifies its predecessor chain.
@@ -366,9 +373,9 @@ High-risk approval checkpoint applies to either baseline.
    decisions:
    - **Lite:** continue automatically only if the tests genuinely pin the
      contract and all accepted blockers/should-fixes are resolved.
-   - **Standard:** continue only if neither returned review has an unresolved
-     blocker on contract/test adequacy and all accepted should-fixes are
-     resolved.
+   - **Standard:** continue only if no returned review has an unresolved
+     blocker on contract/test adequacy or on an in-scope use case, and all
+     accepted should-fixes are resolved.
    - **High:** stop after Step 1. Ask the operator to approve
      the contract, visible tests, hidden/generalization plan
      (categories only, no private cases), mock policy, and selected
@@ -384,10 +391,11 @@ High-risk approval checkpoint applies to either baseline.
    `phase_range` = phases 5–10. The fresh planner rebuilds from updated
    artifacts/code; process its `EXPLORATION SIGNAL` before implementation.
 3. Run the [Step review protocol](references/review-protocol.md) for Step 2.
-   Every returned review judges correctness, completeness against the
-   milestone's Deliverables/Success Criteria, and that the selected product
-   tests plus configured explicit checks are GREEN.
-4. Use the same dual-result triage, review-resolution checkpoint, conditional
+   Every returned technical review judges correctness, completeness against
+   the milestone's Deliverables/Success Criteria, and that the selected product
+   tests plus configured explicit checks are GREEN. The product-use review
+   uses the built work as the user would and reports what it observed.
+4. Use the same triage, review-resolution checkpoint, conditional
    re-review, ledger finalization, and explicit `ship-milestone Step 2`
    `sync-and-commit` invocation as Step 1.
 
@@ -448,10 +456,15 @@ review agent flags a finding:
   clear answer. Apply the shared operator-interaction policy before asking;
   never forward a bare worker question. Concentrate these in Step 0 and
   planning.
-- **Blockers from either review** — preserve their source ids and disposition
+- **Blockers from any review** — preserve their source ids and disposition
   each as `fixed`, `disproven` with contract/code/test evidence, or `operator
   decision` with the recorded answer and applied result. Reviewer agreement is
   not evidence and an unanswered operator decision remains open.
+- **Product-use findings** — a product-use blocker is `disproven` only by
+  use-case evidence (the use-cases doc or an observed run of the flow), never
+  by a contract clause or passing test alone; a fix that would change the
+  contract or scope is an operator decision. Triage each Technical overfit
+  entry like a subjective taste finding: fix or waive with a recorded reason.
 - **Taste findings (the review's `## Taste` section)** — must-triage,
   never dropped. Gating taste findings (anchor violations, scope
   creep, hygiene, library duplication — see the shared quality
@@ -482,8 +495,9 @@ test — when:
   approval for the contract, visible tests, hidden/generalization
   plan, mock policy, and selected gates before Step 2;
 - a review finding needs an operator decision (ask the operator);
-- neither provider-family review returns for a Step 0, 1, or 2 packet, or any
-  reviewer-labeled blocker lacks a completed disposition;
+- neither provider-family technical review returns, or the product-use review
+  does not return, for a Step 0, 1, or 2 packet, or any reviewer-labeled
+  blocker lacks a completed disposition;
 - a taste finding is left untriaged — no fixed/waived-with-reason
   decision recorded (a High-risk waiver additionally needs
   operator approval);

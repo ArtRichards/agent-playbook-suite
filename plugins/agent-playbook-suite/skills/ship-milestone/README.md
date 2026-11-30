@@ -6,7 +6,7 @@ milestone by archiving exactly its verified artifact set.
 
 A lightweight conductor spawns fresh high-capability sub-agents for milestone
 claim, creation (if needed), per-step planning and implementation, isolated
-fresh-eyes reviews, and simplification/closeout. It commits each step to a
+fresh-eyes and product-use reviews, and simplification/closeout. It commits each step to a
 semantic branch stack and finishes with an explicit docs-cli archive plan.
 Each sub-agent starts with a clean context, builds understanding from artifacts
 on disk, and returns a structured report; the conductor's job is triage, not
@@ -31,13 +31,13 @@ The conductor walks the claimed milestone through four steps, each on its own
 unique; the branch prefix is `<project>/` in repositories with multiple suite
 projects and empty only for one project-wide namespace:
 
-1. `<project-branch-prefix><slug>/milestone-setup` — milestone creation agent (only if the milestone's task plan, implementation log, or test matrix does not yet exist) → isolated fresh-eyes review gate.
+1. `<project-branch-prefix><slug>/milestone-setup` — milestone creation agent (only if the milestone's task plan, implementation log, or test matrix does not yet exist) → isolated fresh-eyes and product-use review gate.
 2. `<project-branch-prefix><slug>/phases-1-4` — planning agent → implementation agent
    (contract, visible RED product tests or selected explicit non-product
    checks, or an adequate GREEN baseline for a pure refactor;
    hidden/generalization categories, test matrix) → isolated
-   fresh-eyes review gate and risk-aware RED checkpoint.
-3. `<project-branch-prefix><slug>/phases-5-10` — planning agent → implementation agent (implement, integrate, quality) → isolated fresh-eyes review gate.
+   fresh-eyes and product-use review gate and risk-aware RED checkpoint.
+3. `<project-branch-prefix><slug>/phases-5-10` — planning agent → implementation agent (implement, integrate, quality) → isolated fresh-eyes and product-use review gate.
 4. `<project-branch-prefix><slug>/simplify` — retained simplify-and-close writer
    ([`/simplify`](https://github.com/ArtRichards/simplify) skill), a conditional
    single-reviewer-or-operator gate only for High-risk code changes, a clean
@@ -64,22 +64,36 @@ from that checkpoint instead—without accepting later code changes, inventing
 missing JSON, rerunning archive, or touching an archived milestone document.
 
 At the end of each completed Step 0, 1, and 2, the conductor freezes one
-decision-relevant evidence packet and independently attempts one Claude-family
-and one GPT-family review. No returned report is shared with the other attempt
-before both slots are terminal. If exactly one provider mechanism is
+decision-relevant evidence packet and independently attempts three reviews: a
+technical pair of one Claude-family and one GPT-family review, and one
+product-use review. No returned report is shared with another attempt before
+all three slots are terminal.
+
+The technical pair checks correctness, test adequacy, and code quality. If exactly one provider mechanism is
 unavailable or is not already authorized in the active environment, the
 conductor records that result and continues with exactly one reviewer from the
 available provider; it does not add a second reviewer from the same provider.
 If neither returns, the step stops without claiming independent review.
+
+The product-use review asks a different question: can the person the product
+is for do what they came to do, easily? Its reviewer takes the Actor from each
+in-scope entry in `use-cases.md`, walks the flow as that user (on paper at
+Steps 0 and 1, by running the built work at Step 2), and flags technical
+overfit: work that is right by its contract but shaped around the
+implementation instead of the user. It runs on the GPT family by preference
+and falls back to the Claude family when GPT is unavailable, because here the
+lens matters more than the provider. A step cannot complete without it.
+
 Installing the marketplace plugin supplies the workflow, not provider
 accounts, credentials, or cross-provider access.
 
 Every reviewer-labeled blocker must be fixed, disproven with contract, code, or
 test evidence, or routed to the operator as a genuine product or scope
-decision before the step completes. Re-review is conditional: target the
+decision before the step completes. A product-use blocker is disproven only
+by use-case evidence, not by a contract clause or a passing test alone. Re-review is conditional: target the
 reviewer who raised a concern when objective evidence cannot close it, the
 resolution materially changes the reviewed approach, or reviewer concerns
-conflict. Repeat both isolated reviews only when a correction changes the
+conflict. Repeat the full reviewer set only when a correction changes the
 whole step's decision-relevant surface.
 
 Within the phases-5-10 step, between its planning and implementation agents,

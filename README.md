@@ -3,7 +3,7 @@
 Lifecycle: active
 Role: guide
 Project: agent-playbook-suite
-Updated: 2026-09-08
+Updated: 2026-11-30
 
 Agent Playbook Suite is a single marketplace-distributed plugin for agent
 workflow skills. It packages the project planning, technical exploration,
@@ -58,6 +58,11 @@ Expected results follow the agreed behavior; ordinary inspection or RED feedback
 usually suffices. Reuse adequate tests and add deeper checks only for a concrete
 gap or project requirement. Pure refactors may use an adequate GREEN baseline
 with the same review and approval checkpoints.
+
+Autonomous `ship-milestone` steps end with three isolated reviews: a
+Claude-family and GPT-family technical pair, and a product-use review that
+walks the milestone's use cases as the user and flags flows that are hard to
+complete or work shaped around the implementation instead of that user.
 
 ## Install The Runtime CLI
 
