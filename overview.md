@@ -147,8 +147,13 @@ third isolated review, the product-use review, gets the same packet and walks
 the milestone's use cases as the user, flagging flows that are hard to
 complete and work shaped around the implementation instead of that user. It
 prefers the GPT family and falls back to Claude. Every
-blocking concern must be fixed, disproved with evidence, or routed as a genuine
-operator decision. Re-review is conditional, not automatic.
+blocking concern must be fixed, disproved with evidence, closed as not
+warranted because no real user reaches it, or routed as a genuine operator
+decision. Re-review is conditional, not automatic.
+
+Contracts start from who the milestone serves. Agents settle open behavior
+choices from the use cases, architecture, and ordinary good UX before asking,
+and report what they decided so the operator can overturn it.
 
 Step 3 simplifies only after behavior is green, preserves any required
 High-risk review or operator approval, and checkpoints the clean simplified

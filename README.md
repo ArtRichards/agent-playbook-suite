@@ -41,7 +41,11 @@ The suite treats tests as more than RED/GREEN examples. Each milestone records:
 - a liveness rule for chained work: every public output traces to a contract
   clause, a visible test, or a logged decision, and speculative
   built-for-later surface lives in a followup-log ledger that is re-checked
-  when its consuming milestone is planned, re-scoped, or dropped.
+  when its consuming milestone is planned, re-scoped, or dropped;
+- a reachability rule: contracts start from who the milestone serves, a case
+  no user can be named for earns no clause, test, code, finding, or operator
+  question, and a rare case gets the cheapest safe behavior. Data loss,
+  security, money, and irreversible actions count even when rare.
 
 This keeps the resumable artifact trail while reducing the chance that an
 implementation agent optimizes for visible tests instead of intended behavior.

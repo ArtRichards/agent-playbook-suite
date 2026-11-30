@@ -200,9 +200,33 @@ step completes:
 - `fixed` — cite the correcting commit and the check or artifact that proves
   the correction;
 - `disproven` — cite contract, code, or test evidence showing why it is not a
-  defect; or
-- `operator decision` — use only for a genuine behavior or scope fork, and
-  record the operator's answer plus the commit or evidence that applies it.
+  defect;
+- `not warranted` — the finding is true, but the shared quality model's
+  [Reachability](../../_shared/references/agentic-quality-model.md#reachability)
+  rule shows it earns no fix. Record the situation: who could meet it and
+  how, or that no one can be named; what happens to them as the work stands;
+  and why that is acceptable; or
+- `operator decision` — use only for a genuine behavior or scope fork that
+  the shared quality model's Resolving an open choice order cannot settle,
+  and record the operator's answer plus the commit or evidence that applies
+  it.
+
+`not warranted` has limits. It is never available for a protected danger
+(data loss or corruption, security, privacy, permissions, money, an
+irreversible action), a `gate-B<n>` blocker, a violation of an agreed
+contract clause or pinned spec, a product-use blocker, or a gating taste
+finding. When a reachable case would leave the user with a crash, a
+misleading message, or partial state, the disposition is `fixed` with the
+cheapest safe behavior, not `not warranted`. The conductor decides it on
+Lite and Standard milestones; on a High-risk milestone it needs the
+operator's approval. Every `not warranted` blocker is listed in the
+end-of-run report so the operator can overturn it. It does not trigger a
+re-review.
+
+When a fix is owed for a rare or out-of-flow case, prefer that cheapest safe
+behavior over the reviewer's fuller handling, and prefer a change to the
+design or contract that makes the case disappear over handling added where
+the reviewer noticed it.
 
 A product-use blocker is `disproven` only by use-case evidence: the use-cases
 doc, or an observed run of the flow as the user would perform it. A contract
@@ -211,9 +235,11 @@ that the flow is usable. When removing the friction would change the milestone
 contract or scope, the blocker is an `operator decision`.
 
 An unanswered operator decision is still open. Handle should-fixes under the
-ordinary review triage. Handle subjective taste findings, and every entry in
-the product-use review's Technical overfit section, with the existing
-fix-or-waive-with-reason rule; model votes do not replace that judgment.
+ordinary review triage, declining one whose situation no user reaches. Handle
+subjective taste findings, and every entry in the product-use review's
+Technical overfit section, with the existing fix-or-waive-with-reason rule;
+model votes do not replace that judgment. A waived technical-overfit entry
+names the situation that needs the thing kept.
 
 The correcting checkpoint cannot contain its own commit hash. Record the
 finding, disposition, and command/artifact evidence in that checkpoint; after
@@ -261,7 +287,8 @@ Each `review-pass` entry records:
   the reason no gate input changed; in Step 1, `baseline` once the writer has
   confirmed that the only failures are the intended RED set; after
   corrections, also the result that applies to the correcting `HEAD`;
-- each finding id, severity, disposition, and evidence;
+- each finding id, severity, the situation it names, disposition, and
+  evidence; for `not warranted`, the Reachability reason and who decided it;
 - taste triage;
 - re-review trigger, packet, reviewer, and result, or `not required` with a
   reason; and

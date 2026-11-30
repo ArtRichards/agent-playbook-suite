@@ -348,8 +348,10 @@ Before committing, verify that the ledger follows the linked review protocol:
   when the Claude fallback filled the slot, the reason the GPT attempt was
   unavailable;
 - every reviewer-labeled blocker is `fixed`, `disproven` with contract/code/test
-  evidence (use-case evidence for a product-use blocker), or `operator
-  decision` with the answer and applied evidence;
+  evidence (use-case evidence for a product-use blocker), `not warranted`
+  with its recorded Reachability reason and decider (never for a `gate-B<n>`
+  or product-use blocker, and operator-approved on a High-risk milestone), or
+  `operator decision` with the answer and applied evidence;
 - every taste finding and product-use technical-overfit entry is fixed or
   waived with a reason;
 - re-review is either complete with its packet and result or recorded `not

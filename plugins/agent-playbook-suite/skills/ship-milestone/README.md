@@ -95,8 +95,15 @@ Installing the marketplace plugin supplies the workflow, not provider
 accounts, credentials, or cross-provider access.
 
 Every reviewer-labeled blocker must be fixed, disproven with contract, code, or
-test evidence, or routed to the operator as a genuine product or scope
-decision before the step completes. A product-use blocker is disproven only
+test evidence, closed as not warranted, or routed to the operator as a
+genuine product or scope decision before the step completes. "Not warranted"
+is for a finding that is true but concerns a situation no real user reaches;
+it is recorded with that reason, listed in the end-of-run report, and never
+used for data loss, security, money, irreversible actions, a red gate, or a
+product-use blocker. Before asking the operator how the product should
+behave, the conductor tries to settle the choice from the use cases, the
+charter and scope, the architecture, and ordinary good UX, and reports what
+it decided. A product-use blocker is disproven only
 by use-case evidence, not by a contract clause or a passing test alone. Re-review is conditional: target the
 reviewer who raised a concern when objective evidence cannot close it, the
 resolution materially changes the reviewed approach, or reviewer concerns

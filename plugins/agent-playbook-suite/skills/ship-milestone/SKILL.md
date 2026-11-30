@@ -50,7 +50,8 @@ This SKILL.md is intentionally short. The substance lives in:
   review and resume gate.
 - [`../_shared/references/agentic-quality-model.md`](../_shared/references/agentic-quality-model.md)
   — the shared risk and solution-uncertainty model used by planning,
-  implementation, review, and consistency checks.
+  implementation, review, and consistency checks. Its Reachability section
+  governs which cases earn work, findings, and operator questions.
 - [`../_shared/references/operator-interaction.md`](../_shared/references/operator-interaction.md)
   — read before any operator question or decision.
 - [`../_shared/references/milestone-tracker.md`](../_shared/references/milestone-tracker.md)
@@ -224,9 +225,9 @@ On resume, start at the ledger's first incomplete state; do not repeat work.
    [Milestone-creation agent prompt](references/agent-prompts.md#milestone-creation-agent).
    Keep its agent id/name.
 3. It returns a draft milestone task plan, implementation log, test
-   matrix, and an `OPEN QUESTIONS` list. **Triage** the questions
-   (see *Triage rules*); ask the operator for genuine scope or
-   contract forks.
+   matrix, a `RESOLVED CHOICES` list, and an `OPEN QUESTIONS` list.
+   **Triage** both (see *Triage rules*); ask the operator for genuine scope
+   or contract forks.
 4. **Resume the agent** (SendMessage) with the operator's
    answers: it finalizes the milestone doc, implementation log, test
    matrix, links the active tracker row, synchronizes its relationships, keeps
@@ -348,10 +349,12 @@ High-risk approval checkpoint applies to either baseline.
    sub-agent under [The conductor model](#the-conductor-model) policy with the
    [Planning agent prompt](references/agent-prompts.md#planning-agent),
    `phase_range` = phases 1–4.
-3. The planning agent returns a plan and an `OPEN QUESTIONS`
-   list. **Triage** each question (see *Triage rules*): auto-resolve
-   doc/spec/conventional ones and record the
-   decision; for genuine requirement or scope forks, ask the operator.
+3. The planning agent returns a plan, a `RESOLVED CHOICES` list, and an
+   `OPEN QUESTIONS` list. **Triage** each item (see *Triage rules*):
+   auto-resolve doc/spec/conventional ones, decide from the product the
+   behavior choices its use cases, architecture, or ordinary good UX settle,
+   and record each decision; for genuine requirement or scope forks, ask the
+   operator.
 4. **Spawn the implementation agent** using the host's worker/general-purpose sub-agent under
    [The conductor model](#the-conductor-model) policy with the
    [Implementation agent prompt](references/agent-prompts.md#implementation-agent),
@@ -452,6 +455,9 @@ run first-hand:
 - `git log --oneline` across the branch stack.
 
 Report the branch stack, shipped behavior, decisions/questions and answers,
+every choice decided from the product without asking (the situation, the
+choice, and the source that settled it) and every blocker closed `not
+warranted` with its reason, so the operator can overturn any of them,
 reviewer identities/unavailability, blocker dispositions, push status,
 archive preview/apply evidence, verification, and the measured step-check,
 full-gate, deep-gate, and browser-check run times against the project's
@@ -462,7 +468,10 @@ review and merge; never merge to `main`.
 
 When a milestone-creation or planning agent surfaces an OPEN
 QUESTION, an implementation agent surfaces a scope item, or a
-review agent flags a finding:
+review agent flags a finding, first place it under the shared quality
+model's Reachability rule: who meets this situation, doing what, and what it
+costs them. An item for which no situation can be named, and which names no
+protected danger, earns no work and no question. Then:
 
 - **Auto-resolve, do not ask** — documentation/spec
   inconsistencies, stale spec text, generated-artifact
@@ -470,20 +479,43 @@ review agent flags a finding:
   default, and clear bugs. Record the decision (in the
   milestone doc's Decisions or the log) and fold the fix into
   the relevant agent's work.
+- **Decide from the product, record, and report** — a behavior choice the
+  contract leaves open that the shared quality model's Resolving an open
+  choice order settles: the use cases in scope, the charter and scope, the
+  architecture and established patterns, then ordinary good UX. Decide it,
+  record the choice, its situation, and the source that settled it in the
+  milestone doc's Decisions, and list it in the end-of-run report. Check each
+  worker's `RESOLVED CHOICES` the same way: accept the ones a named source
+  settles, and promote to an operator question any that changes scope,
+  touches a protected danger, or rests on no source. A proposed removal of
+  an agreed contract clause is a contract-change proposal, not a resolved
+  choice: record it in the project's follow-up log, or ask the operator when
+  it is worth acting on in this run. On a High-risk milestone, include
+  these decisions in the Step 1 approval request.
 - **Ask the operator (`AskUserQuestion` where available)** — changes to
-  milestone scope or intended behavior, or a genuine requirement fork with no
-  clear answer. Apply the shared operator-interaction policy before asking;
-  never forward a bare worker question. Concentrate these in Step 0 and
-  planning.
+  milestone scope, a choice that is expensive to reverse or touches a
+  protected danger, or a genuine requirement fork: the resolution order
+  leaves options that give the user materially different outcomes. Apply the
+  shared operator-interaction policy before asking; never forward a bare
+  worker question, and put a product-behavior question in the user's terms:
+  who meets the situation, doing what, and what they would see under each
+  option. Concentrate these in Step 0 and planning.
 - **Blockers from any review** — preserve their source ids and disposition
-  each as `fixed`, `disproven` with contract/code/test evidence, or `operator
-  decision` with the recorded answer and applied result. Reviewer agreement is
-  not evidence and an unanswered operator decision remains open.
+  each as `fixed`, `disproven` with contract/code/test evidence, `not
+  warranted` with its Reachability reason under the review protocol's limits,
+  or `operator decision` with the recorded answer and applied result. Prefer
+  the cheapest safe behavior over full handling when a rare case is fixed.
+  The conductor closes a blocker `not warranted` on its own authority on
+  Lite/Standard milestones; on a High-risk milestone that needs the
+  operator's approval. Reviewer agreement is not evidence and an unanswered
+  operator decision remains open.
 - **Product-use findings** — a product-use blocker is `disproven` only by
   use-case evidence (the use-cases doc or an observed run of the flow), never
   by a contract clause or passing test alone; a fix that would change the
   contract or scope is an operator decision. Triage each Technical overfit
   entry like a subjective taste finding: fix or waive with a recorded reason.
+  A waiver's reason names the situation that needs the thing kept; "it
+  matches the contract" alone is not a reason.
 - **Taste findings (the review's `## Taste` section)** — must-triage,
   never dropped. Gating taste findings (anchor violations, scope
   creep, hygiene, library duplication — see the shared quality

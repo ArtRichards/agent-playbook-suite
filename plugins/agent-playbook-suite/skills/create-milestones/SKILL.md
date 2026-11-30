@@ -151,8 +151,8 @@ activated or historical paths.
    impl log, tick the checklist, `docs touch`, `docs check`,
    confirm before proceeding.
 7. **Risk, adequacy, and taste are first-class.** Every milestone
-   doc records `Risk Level`, a behavior `Contract` (including
-   taste anchors per the shared quality model's Taste model),
+   doc records `Risk Level`, a behavior `Contract` (including who it
+   serves, and taste anchors per the shared quality model's Taste model),
    `Test Strategy For This Milestone`, and a linked `Test
    Matrix`. Use the shared quality model to decide Lite /
    Standard / High gates. Taste findings raised in review are
@@ -210,7 +210,19 @@ activated or historical paths.
     Any mixed live/archived set, missing or extra milestone companion,
     conflicting date, stale tracker link, or other unexplained state stops for
     reconciliation.
-12. **Explore only clear solution uncertainty.** Invoke the companion
+12. **Work follows the user.** Apply the shared quality model's
+    Reachability rule: every contract clause, error case, test, and
+    fixture names who meets the situation and what they are doing, or the
+    protected danger it guards. A rare or out-of-flow case gets the
+    cheapest safe behavior; a case no one can be named for gets nothing.
+    Settle an open behavior choice from the use cases, the charter and
+    scope, the architecture, and ordinary good UX, in that order, record
+    the choice with its source, and name it at the phase confirmation.
+    Ask the operator only what that order cannot settle. A new milestone
+    doc carries `Who this serves` even in a project whose earlier
+    milestones predate it; agreed clauses in an existing contract stay
+    binding until the contract owner changes them.
+13. **Explore only clear solution uncertainty.** Invoke the companion
     `explore` skill automatically when the shared quality model's
     high-threshold gates show that implementation is clearly uncertain or the
     problem is genuinely novel, including recovery from a concretely
@@ -253,11 +265,15 @@ exists, suggest the user run `project-foundation`'s Phase 8 step
 
 1. State phase number, name, and objective.
 2. Briefly explain what will be done.
-3. Inspect the milestone and project evidence first. If its phase
-   section still needs clarification, ask only the unresolved
-   questions and follow the shared operator-interaction policy.
+3. Inspect the milestone and project evidence first. Settle open
+   behavior choices from the use cases, charter and scope,
+   architecture, and ordinary good UX, and record each with its
+   source. If the phase section still needs clarification, ask only
+   the unresolved questions and follow the shared
+   operator-interaction policy.
 4. Do the work — write code, run tests.
-5. Append a phase section to the impl log via body edit.
+5. Append a phase section to the impl log via body edit, naming any
+   behavior choice settled without asking.
 6. Record risk-gate, adequacy, hidden/generalization, and mock
    evidence selected for the phase.
 7. Tick the milestone doc's checklist; flip the impl log's

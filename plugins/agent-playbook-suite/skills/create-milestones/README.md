@@ -20,7 +20,9 @@ the explicit set with
 - A milestone task-plan doc (`<project-path><artifact-stem>.md`, `Role:
   milestone`) capturing the risk level, behavior contract, test strategy,
   10-phase plan, decisions, deliverables, success criteria, and per-phase
-  checklist.
+  checklist. The contract opens with who the milestone serves, and each
+  error case names a situation a user meets; this applies to new milestone
+  docs in older projects too, without rewriting earlier ones.
 - A milestone implementation log (`<project-path><artifact-stem>-impl.md`,
   `Role: log`, paired via `Related: pairs-with`) updated phase by phase.
 - A test matrix (`<project-path><artifact-stem>-test-matrix.md`, `Role: spec`)

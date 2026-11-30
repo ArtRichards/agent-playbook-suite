@@ -90,11 +90,14 @@ directly runnable.
    run the proposal-first `manage-milestone-tracker` migration before
    selecting work; do not infer an id-based fallback here.
 5. **Read `<status-path>`** for the latest narrative.
-6. **Read `<project-path>use-cases.md`** when it exists — milestone tests focus
-   primarily on the primary use cases recorded there, and the
-   test matrix maps against them. If it is missing, suggest
-   running the `use-cases` skill first (optional, but strongly
-   preferred); do not block milestone work on it.
+6. **Read `<project-path>use-cases.md`** when it exists — the milestone
+   contract starts from the use cases recorded there, milestone tests focus
+   primarily on them, and the test matrix maps against them. If it is
+   missing, suggest running the `use-cases` skill first (optional, but
+   strongly preferred); do not block milestone work on it. Without it,
+   derive the one to three most likely real uses of the milestone from the
+   charter, scope, and tracker detail and label them `inferred` wherever
+   they are used.
 
 ## Step 1 — Select and claim the milestone
 
@@ -206,6 +209,36 @@ For tests written or actively modified during the milestone, keep display names
 behavior-first and keep milestone, decision, phase, step, review, and amendment
 references outside those names.
 
+**Write the contract from the user inward.** The shared quality model's
+Reachability rule governs every section below. Fill `Who this serves`
+first. Then add inputs, outputs, invariants, and error cases only for
+situations those people meet, or that a protected danger names (data loss or
+corruption, security, privacy, permissions, money, irreversible actions). A
+heading with no such situation is `not applicable`; an empty heading is
+never a prompt to invent content. Give a rare or out-of-flow case one
+cheapest safe behavior, and cover several with one catch-all clause.
+
+**Older and newer projects.** The `Who this serves` section and
+situation-named error cases apply to every milestone doc created from now
+on, in any project:
+
+- In a project whose earlier milestones predate the section, a new
+  milestone doc still carries it; otherwise match the earlier milestones'
+  shape. A new test matrix keeps the column shape the project's earlier
+  matrices use.
+- An active milestone whose contract lacks the section gains it during
+  Phase 1 if Phase 1 is not complete. After Phase 1, leave the contract's
+  shape alone and take the use cases from `<project-path>use-cases.md` or
+  labeled inferred use cases.
+- Clauses already in a contract stay binding. Raise one that names no
+  reachable situation as a contract-change proposal; never drop it
+  silently.
+- A matrix created from the earlier template has rows named `Success path`,
+  `Error path`, `Boundary`, `Idempotency/retry/state`, and
+  `Security/privacy/perf`. Keep them, fill a row only for a named situation,
+  and mark the others `not applicable — no in-scope situation`.
+- Never edit an archived milestone to add any of this.
+
 ### 2a. Task plan — `Role: milestone`, `Lifecycle: draft`
 
 ```sh
@@ -231,6 +264,13 @@ Selected gates:
 
 <one paragraph — what success looks like>
 
+### Who this serves
+
+- Use cases in scope: <UC id and name from use-cases.md; or `inferred:` a one-line use case when the project has none>
+- Actor and what they are doing:
+- Other consumers: <a later milestone or an operator task; or `none`>
+- Protected dangers in play: <data loss or corruption, security/privacy/permissions, money, irreversible actions; or `none`>
+
 ### Scope
 
 - In scope:
@@ -249,7 +289,7 @@ Selected gates:
 
 ### Ambiguities
 
-- <ambiguity, proposed default, needs operator decision? yes/no>
+- <ambiguity; who meets it, doing what; chosen default and the source that settled it (use case, charter/scope, architecture, good UX); needs operator decision? yes/no>
 
 ### Inputs
 
@@ -272,7 +312,8 @@ Selected gates:
 
 ### Error cases
 
-- <error condition, expected behavior, observability>
+- <situation: who meets it, doing what> → <expected behavior, observability>
+- Everything else: <one catch-all safe behavior, such as a clear message and no partial state>
 
 ### Non-functional constraints
 
@@ -302,6 +343,9 @@ Selected gates:
 - Do not weaken valid tests or configured explicit checks merely to obtain GREEN. Correct erroneous expectations under the shared quality model's Check calibration rule; preserve the agreed behavior and meaningful coverage.
 
 ### Test hooks
+
+Select a hook only when the risk level and a named situation call for it;
+otherwise write `not selected`.
 
 - Visible tests to generate:
 - Explicit non-product checks, outside default product-test discovery:
@@ -461,13 +505,16 @@ Product tests belong in default test discovery. Non-product checks run only when
 
 ## Matrix
 
-| Contract clause | Visible test | Hidden/generalization check | Property/stateful check | Mutation target | Fuzz/benchmark/security/schema note |
-|---|---|---|---|---|---|
-| Success path |  |  |  |  |  |
-| Error path |  |  |  |  |  |
-| Boundary |  |  |  |  |  |
-| Idempotency/retry/state |  |  |  |  |  |
-| Security/privacy/perf |  |  |  |  |  |
+One row per situation the contract names: the in-scope use cases first, then
+the error situations a user can reach, then the protected dangers in play.
+Add a boundary, idempotency, retry, or performance row only when one of
+those situations calls for it.
+
+| Situation (use case, named consumer, or protected danger) | Contract clause | Visible test | Hidden/generalization check | Property/stateful check | Mutation target | Fuzz/benchmark/security/schema note |
+|---|---|---|---|---|---|---|
+| <UC id — the flow completes> |  |  |  |  |  |  |
+| <who, doing what, when it goes wrong> |  |  |  |  |  |  |
+| Everything else — catch-all safe behavior |  |  |  |  |  |  |
 
 ## Use-case mapping
 
@@ -632,9 +679,14 @@ Drive phases 1-10 one at a time. Full per-phase procedure in
 
 1. State phase number, name, objective.
 2. Inspect the plan, implementation log, test matrix, and relevant
-   project surface. If the phase still needs clarification, ask only
-   the unresolved question and follow the shared operator-interaction
-   policy.
+   project surface. Settle an open behavior choice with the shared quality
+   model's Resolving an open choice order — the use cases in scope, the
+   charter and scope, the architecture and established patterns, then
+   ordinary good UX — record it in the milestone's Decisions with its
+   situation and source, and name it in the phase summary so the user can
+   overturn it at the phase confirmation. If the phase still needs
+   clarification that order cannot give, ask only the unresolved question
+   and follow the shared operator-interaction policy.
 3. Do the work (code, tests).
 4. Append a phase section to the impl log via body edit:
 
@@ -1020,6 +1072,7 @@ N/A — Phase 2 owns tests.
 
 ### Risk / Adequacy Notes
 - Risk level: Standard.
+- Serves: a site owner checking one site for broken links (inferred; the example project has no use-cases doc).
 - Gate evidence: contract and initial test matrix drafted.
 - Hidden/generalization handling: categories only, no private cases.
 - Mock changes: none.
