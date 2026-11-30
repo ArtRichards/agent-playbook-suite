@@ -22,7 +22,7 @@ tree to the skill ecosystem that will drive the project.
 - A charter, scope, architecture sketch, and `milestone-plan.md` whose exact `Order | Milestone | State | Depends on | Notes` table owns semantic identity, order, execution state, dependencies, and derived next work.
 - A narrative `status.md` that links to the tracker without duplicating its rows or independently selecting the next milestone.
 - A `.docs.toml` configured with the project's name, vocabulary extensions, and `[exclude]` rules.
-- A `CLAUDE.md` / `AGENTS.md` context file (scaffolded fresh, or extended via additions files) describing the docs tree, the skill ecosystem, the risk-aware 10-phase TDD methodology, quality gates, and the branch-stack convention used by [`ship-milestone`](https://github.com/ArtRichards/ship-milestone).
+- A `CLAUDE.md` / `AGENTS.md` context file (scaffolded fresh, or extended via additions files) describing the docs tree, the skill ecosystem, the risk-aware 10-phase TDD methodology, quality gates, and the branch-stack convention used by [`ship-milestone`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/ship-milestone).
 
 ## When to invoke
 
@@ -34,7 +34,7 @@ when direct inspection leaves a genuinely uncertain technical route. After
 foundation completes, run
 [`use-cases`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/use-cases)
 to establish the user workflows that tests should anchor on, then
-hand off to [`create-milestones`](https://github.com/ArtRichards/create-milestones)
+hand off to [`create-milestones`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/create-milestones)
 to materialize and implement `next milestone` or an explicitly named eligible
 semantic slug. Use `manage-milestone-tracker` for independent insert, reorder,
 normalize, pause, resume, cancel, dependency, blocker, or validation work.
@@ -48,8 +48,8 @@ direct skill-directory installs.
 
 ## Dependencies
 
-- [`docs-cli`](https://github.com/ArtRichards/docs-cli) 2.1 or newer — prefer the newest release; required for `Lifecycle:`, `docs new --body-from`, tree-wide `[exclude]` rules, atomic multi-file `docs touch <file>...`, `docs lifecycle`, and reciprocal and free-form `docs relate add/remove`. The skill calls `docs new`, `docs lifecycle`, `docs relate`, `docs index`, `docs touch`, and `docs check`. Install with `pip install --upgrade docs-cli`.
-- Companion skills (recommended): `use-cases`, conditional `explore`, `manage-milestone-tracker`, [`create-milestones`](https://github.com/ArtRichards/create-milestones), [`ship-milestone`](https://github.com/ArtRichards/ship-milestone), [`sync-and-commit`](https://github.com/ArtRichards/sync-and-commit), [`simplify`](https://github.com/ArtRichards/simplify).
+- [`docs-cli`](https://github.com/ArtRichards/docs-cli) 2.1 or newer — prefer the newest release; required for `Lifecycle:`, `docs new --body-from`, tree-wide `[exclude]` rules, atomic multi-file `docs touch <file>...`, `docs lifecycle`, and reciprocal and free-form `docs relate add/remove`. The skill calls `docs new`, `docs lifecycle`, `docs relate`, `docs index`, `docs touch`, and `docs check`. Install with `pipx install docs-cli`; the repository root `README.md` covers macOS, Linux, and `uv`.
+- Companion skills (recommended): `use-cases`, conditional `explore`, `manage-milestone-tracker`, [`create-milestones`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/create-milestones), [`ship-milestone`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/ship-milestone), [`sync-and-commit`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/sync-and-commit), [`simplify`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/simplify).
 
 ## Convention
 

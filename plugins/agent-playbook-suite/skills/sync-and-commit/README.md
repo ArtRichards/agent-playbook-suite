@@ -14,7 +14,7 @@ document.
 
 ## When to invoke
 
-- Automatically — called by [`ship-milestone`](https://github.com/ArtRichards/ship-milestone) at every step boundary.
+- Automatically — called by [`ship-milestone`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/ship-milestone) at every step boundary.
 - Manually — at the end of any TDD phase, or whenever the operator wants to wrap up in-flight work.
 
 ## Install
@@ -28,7 +28,7 @@ direct skill-directory installs.
 
 - A `CLAUDE.md`, `AGENTS.md`, or equivalent project context at the project root (recommended) describing the docs-tree location, build/test/quality commands, risk gates, commit convention, and branch convention. Fallback: the skill inspects `git log --oneline`, `package.json` / `pyproject.toml` / `Makefile`.
 - [`docs-cli`](https://github.com/ArtRichards/docs-cli) — optional for ordinary
-  projects; use 2.0 or newer for suite milestone closeout. If the project uses
+  projects; use 2.1 or newer for suite milestone closeout. If the project uses
   docs-cli, the skill keeps active docs in lockstep and runs `docs check
   --stale 14`. If not, docs-side checks are skipped.
 

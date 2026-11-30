@@ -3,7 +3,7 @@
 Lifecycle: active
 Role: guide
 Project: agent-playbook-suite
-Updated: 2026-10-29
+Updated: 2026-11-30
 
 This guide is the maintainer checklist for publishing Agent Playbook Suite as
 one plugin marketplace package for Codex and Claude Code.
@@ -41,10 +41,11 @@ records the exact `docs-cli` version it was vendored from and tested against —
 the pin — so a version bump is a visible, reviewable diff rather than an implicit
 "whatever PyPI served at CI time".
 
-Install or upgrade the runtime CLI from PyPI first:
+Install or upgrade the runtime CLI from PyPI first (`pipx install docs-cli`
+on a machine that does not have it yet):
 
 ```bash
-python3 -m pip install --upgrade docs-cli
+pipx upgrade docs-cli
 docs --version
 ```
 

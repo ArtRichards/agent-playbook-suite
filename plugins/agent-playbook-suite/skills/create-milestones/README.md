@@ -51,10 +51,10 @@ Triggers on "create a milestone", "start session-storage", "next milestone",
 "begin implementation", and "advance the project". Existing activated numeric
 or hierarchical slugs remain valid migration history, but new work uses stable
 semantic slugs and tracker-owned order. Use after
-[`project-foundation`](https://github.com/ArtRichards/project-foundation) has
+[`project-foundation`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/project-foundation) has
 set up the docs tree.
 
-For end-to-end autonomous milestone execution (planning + implementation + review + simplify in one go), use [`ship-milestone`](https://github.com/ArtRichards/ship-milestone) instead — it spawns fresh sub-agents per step and conducts the whole milestone.
+For end-to-end autonomous milestone execution (planning + implementation + review + simplify in one go), use [`ship-milestone`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/ship-milestone) instead — it spawns fresh sub-agents per step and conducts the whole milestone.
 
 After the contract and RED baseline are stable, the suite invokes
 [`explore`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/explore)
@@ -74,14 +74,15 @@ direct skill-directory installs.
   the newest release; required for `Lifecycle:`, `docs new --body-from`, multi-file
   `docs touch`, `docs lifecycle`, reciprocal and free-form `docs relate`,
   body-link rebasing/checking, and safe explicit archive selection. Install with
-  `pip install --upgrade docs-cli`.
+  `pipx install docs-cli`; the repository root `README.md` covers macOS, Linux,
+  and `uv`.
 - Companion skills (recommended):
-  [`project-foundation`](https://github.com/ArtRichards/project-foundation)
+  [`project-foundation`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/project-foundation)
   (run first), the thin `manage-milestone-tracker` workflow for independent
   tracker mutations, conditional `explore`,
-  [`ship-milestone`](https://github.com/ArtRichards/ship-milestone),
-  [`sync-and-commit`](https://github.com/ArtRichards/sync-and-commit) (called at
-  phase/step boundaries), and [`simplify`](https://github.com/ArtRichards/simplify)
+  [`ship-milestone`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/ship-milestone),
+  [`sync-and-commit`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/sync-and-commit) (called at
+  phase/step boundaries), and [`simplify`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/simplify)
   (Phase 10). Tracker management uses docs-cli primitives; the suite does not
   add a separate tracker utility.
 

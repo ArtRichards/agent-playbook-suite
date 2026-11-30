@@ -11,8 +11,8 @@ semantic branch stack and finishes with an explicit docs-cli archive plan.
 Each sub-agent starts with a clean context, builds understanding from artifacts
 on disk, and returns a structured report; the conductor's job is triage, not
 implementation. In Claude Code, run the conductor itself on the `fable` alias
-(currently Claude Fable 5.1); in Codex, run it on `gpt-6-astra` (GPT-6 Astra).
-For GPT-family sub-agents, use Codex `gpt-6-astra` with `xhigh` reasoning when
+(currently Claude Fable 5.2); in Codex, run it on `gpt-6.2-astra` (GPT-6.2 Astra).
+For GPT-family sub-agents, use Codex `gpt-6.2-astra` with `xhigh` reasoning when
 available. For Claude-family sub-agents, use the Claude Code `opus` alias with
 `xhigh`; the alias tracks the newest supported Opus model, currently Claude
 Opus 5.5. Record any host or account model substitution instead of claiming
@@ -39,10 +39,10 @@ projects and empty only for one project-wide namespace:
    fresh-eyes and product-use review gate and risk-aware RED checkpoint.
 3. `<project-branch-prefix><slug>/phases-5-10` — planning agent → implementation agent (implement, integrate, quality) → isolated fresh-eyes and product-use review gate.
 4. `<project-branch-prefix><slug>/simplify` — retained simplify-and-close writer
-   ([`/simplify`](https://github.com/ArtRichards/simplify) skill), a conditional
+   ([`/simplify`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/simplify) skill), a conditional
    single-reviewer-or-operator gate only for High-risk code changes, a clean
    pre-archive checkpoint, explicit archive preview/apply, tracker completion, then
-   [`sync-and-commit`](https://github.com/ArtRichards/sync-and-commit).
+   [`sync-and-commit`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/sync-and-commit).
 
 Step 3 keeps semantic `<slug>` as tracker/branch identity and separately
 resolves the path-free `<artifact-stem>` used by milestone filenames.
@@ -130,14 +130,15 @@ direct skill-directory installs.
   for `docs lifecycle`, reciprocal and free-form relationships, body-link
   rebasing, explicit `--cascade-dry-run` / `--cascade-only` archival, and
   docs-tree validation.
-  Install with `pip install --upgrade docs-cli`.
+  Install with `pipx install docs-cli`; the repository root `README.md` covers
+  macOS, Linux, and `uv`.
 - Companion skills — required:
-  - [`create-milestones`](https://github.com/ArtRichards/create-milestones) (process + 10-phase TDD structure).
-  - [`sync-and-commit`](https://github.com/ArtRichards/sync-and-commit) (called at every step boundary).
-  - [`simplify`](https://github.com/ArtRichards/simplify) (Step 3).
+  - [`create-milestones`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/create-milestones) (process + 10-phase TDD structure).
+  - [`sync-and-commit`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/sync-and-commit) (called at every step boundary).
+  - [`simplify`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/simplify) (Step 3).
 - Companion skill — conditional: `explore` (technical route selection and
   evidence-backed recovery only when the activation gate passes).
-- Companion skill — recommended: [`project-foundation`](https://github.com/ArtRichards/project-foundation) (run once before the first milestone).
+- Companion skill — recommended: [`project-foundation`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/project-foundation) (run once before the first milestone).
 - `CLAUDE.md`, `AGENTS.md`, or equivalent project context at the project root documenting the docs tree location, build/test/quality commands, risk gates, commit convention, and branch convention. Sub-agents read this to bootstrap context.
 
 ## License

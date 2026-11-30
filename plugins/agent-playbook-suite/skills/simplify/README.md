@@ -12,7 +12,7 @@ affected by the change run again.
 
 ## When to invoke
 
-Manually invoked (e.g. `/simplify`) once a milestone's implementation is complete and the selected product tests plus configured explicit checks are green. Also called automatically by [`ship-milestone`](https://github.com/ArtRichards/ship-milestone) at Step 3.
+Manually invoked (e.g. `/simplify`) once a milestone's implementation is complete and the selected product tests plus configured explicit checks are green. Also called automatically by [`ship-milestone`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/ship-milestone) at Step 3.
 
 ## Hard constraints
 
@@ -39,7 +39,7 @@ if present to discover the project's implementation-log convention, risk
 level, and gate set; otherwise it skips the log entry rather than inventing
 one.
 
-Pairs with [`sync-and-commit`](https://github.com/ArtRichards/sync-and-commit) (run after `/simplify` to commit and push the simplifications).
+Pairs with [`sync-and-commit`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/sync-and-commit) (run after `/simplify` to commit and push the simplifications).
 
 ## License
 
