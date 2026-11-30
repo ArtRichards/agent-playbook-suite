@@ -87,7 +87,10 @@ audit, simplify, or edit project code or docs. It only:
 
 - resolves the canonical tracker row and inspects milestone artifacts;
 - creates and checks out branches;
-- spawns fresh sub-agents and sequences them;
+- spawns fresh sub-agents, sequences the ones that depend on each other, and
+  launches independent ones in the same turn;
+- starts the full gate on a step's review-ready `HEAD` beside the reviews and
+  records its result, without diagnosing or fixing a failure;
 - conditionally invokes `explore` and routes its disposition;
 - triages questions and findings, and asks the operator
   (`AskUserQuestion` where available);
@@ -123,7 +126,9 @@ Before the first branch, a retained **claim writer** serializes selection and
 changes the chosen tracker row from `planned` to `active`. Step 0, when needed,
 runs one **milestone-creation** agent followed by its end-of-step reviews.
 Steps 1 and 2 run **planning → implementation → isolated Claude/GPT technical
-review attempts plus one product-use review**. Step 3 runs one **simplify-and-close** writer. When the stable
+review attempts plus one product-use review**. The three reviewers launch
+together, beside the full gate on the review-ready `HEAD`; a green step check
+is enough to start them. Step 3 runs one **simplify-and-close** writer. When the stable
 contract and RED baseline exist and the
 shared quality model's high-threshold solution-uncertainty gates are met, an
 `explore` handoff runs before Step 2 implementation; it is not a routine fourth
@@ -233,7 +238,8 @@ On resume, start at the ledger's first incomplete state; do not repeat work.
    [fresh-eyes prompt](references/agent-prompts.md#fresh-eyes-review-agent) and
    Step 0 test-quality clause, plus the
    [product-use prompt](references/agent-prompts.md#product-use-review-agent)
-   and its Step 0 clause.
+   and its Step 0 clause. Launch the three reviewers in the same turn. Step 0
+   normally changes no gate input, so its `full-gate` field is `not required`.
 6. Follow the protocol's triage, retained-writer checkpoint, conditional
    re-review, and resume-ledger rules. If no technical review or no
    product-use review returns, record the unavailable outcomes and stop.
@@ -361,7 +367,10 @@ High-risk approval checkpoint applies to either baseline.
    the phase-2 product tests or selected explicit non-product checks genuinely
    pin the contract. Run the
    [product-use prompt](references/agent-prompts.md#product-use-review-agent)
-   with its Step 1 clause against the same packet.
+   with its Step 1 clause against the same packet. Launch the three reviewers
+   in the same turn and, unless a result already applies, start the full gate
+   on the frozen `HEAD` at that moment; reconcile only when the reviewers and
+   the gate are all finished.
 6. Follow the protocol's triage, retained-writer checkpoint, conditional
    re-review, and resume rules. If no technical review or no product-use
    review returns, record the unavailable outcomes and stop. Otherwise use the
@@ -390,11 +399,15 @@ High-risk approval checkpoint applies to either baseline.
 2. Run the Step 1 planning and implementation sequence with
    `phase_range` = phases 5–10. The fresh planner rebuilds from updated
    artifacts/code; process its `EXPLORATION SIGNAL` before implementation.
-3. Run the [Step review protocol](references/review-protocol.md) for Step 2.
-   Every returned technical review judges correctness, completeness against
-   the milestone's Deliverables/Success Criteria, and that the selected product
-   tests plus configured explicit checks are GREEN. The product-use review
-   uses the built work as the user would and reports what it observed.
+3. Run the [Step review protocol](references/review-protocol.md) for Step 2,
+   launching the three reviewers and any needed full gate together as in
+   Step 1. Every returned technical review judges correctness, completeness
+   against the milestone's Deliverables/Success Criteria, and that the selected
+   product tests plus configured explicit checks are GREEN, from the packet's
+   step-check result and its own focused runs; the conductor joins the
+   full-gate result at reconciliation. The product-use review
+   uses the built work as the user would and reports what it observed, in the
+   browser when the milestone owns a page or screen.
 4. Use the same triage, review-resolution checkpoint, conditional
    re-review, ledger finalization, and explicit `ship-milestone Step 2`
    `sync-and-commit` invocation as Step 1.
@@ -424,7 +437,11 @@ High-risk approval checkpoint applies to either baseline.
 ### End-of-run verification & report
 
 The conductor now verifies directly (read-only — cheap, keeps
-the final report first-hand rather than pure trust):
+the final report first-hand rather than pure trust). Run the independent
+commands below at the same time, each with its own captured output. A
+full-gate result the conductor itself produced still counts when no gate
+input has changed since its commit; report it as reused. Anything else is
+run first-hand:
 
 - run the selected product test suite — expect GREEN;
 - run configured explicit non-product checks — expect GREEN;
@@ -436,7 +453,8 @@ the final report first-hand rather than pure trust):
 
 Report the branch stack, shipped behavior, decisions/questions and answers,
 reviewer identities/unavailability, blocker dispositions, push status,
-archive preview/apply evidence, and verification. Leave branches for operator
+archive preview/apply evidence, verification, and the measured step-check,
+full-gate, and deep-gate run times against the project's budget. Leave branches for operator
 review and merge; never merge to `main`.
 
 ## Triage rules
@@ -518,3 +536,7 @@ test — when:
   review protocol remain gates.
 - Push happens only via `sync-and-commit`, only with a remote and on milestone
   branches — never on `main` or a shared branch.
+- Waiting follows the shared quality model's Gate run time and concurrency
+  section: implementation blocks on the step check between steps, the full
+  gate overlaps the reviews, results are reused while no gate input changes,
+  and the phase order itself never runs concurrently.

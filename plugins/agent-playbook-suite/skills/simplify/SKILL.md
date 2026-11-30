@@ -141,19 +141,24 @@ meaningful protection, return with no changes and explain why.
 Use the same selected product tests and configured explicit checks to establish
 regression evidence. Reuse recorded results when their relevant code, tests,
 configuration, and environment are unchanged, unless project policy explicitly
-requires a fresh run:
+requires a fresh run. In a suite-managed project this is the shared quality
+model's Result reuse rule: a result applies while no gate input has changed
+since the commit it ran on, and a reused result is reported as reused.
 
 1. Establish a GREEN baseline for the selected product suite or focused gate.
 2. Include configured explicit non-product checks if the milestone has them.
-3. After simplifying, rerun checks affected by the change. Every selected gate must
-   have a still-applicable passing result.
+3. While simplifying, rerun only the checks affected by each change (the step
+   check). When the code is final, make sure every selected gate has a
+   still-applicable passing result: run the full gate once, with its
+   independent commands at the same time, and not once per change.
 4. If a check fails, diagnose the behavior, expectation, or setup against the
    contract before changing it. Revert or fix a regression; correct a faulty
    expectation or setup without weakening the agreed contract to obtain GREEN.
 
 Include the configured project quality gate, or the relevant subset for the touched
-files, e.g. `make format && make lint && make typecheck && make test` (or the
-project equivalent), reusing applicable results under the same rule.
+files, e.g. `make format`, `make lint`, `make typecheck`, `make test` (or the
+project equivalent), run as concurrent commands where they are independent and
+reusing applicable results under the same rule.
 
 Then review the final `git diff HEAD` against the baseline: every change must be a
 deliberate simplification. If the diff removes or alters code from a prior TDD step that was

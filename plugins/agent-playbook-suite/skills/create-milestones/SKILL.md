@@ -158,7 +158,12 @@ activated or historical paths.
    Standard / High gates. Taste findings raised in review are
    must-triage — fixed or waived with a logged reason, never
    dropped. In interactive runs there is no conductor, so taste
-   waivers fall to the operator at the phase boundary.
+   waivers fall to the operator at the phase boundary. Keep
+   waiting short under the same model's Gate run time and
+   concurrency section: run independent commands at the same
+   time, block only on the step check between implementation
+   steps, run the full gate at Phase 8, and reuse a gate result
+   while no gate input has changed.
 8. **High-risk RED checkpoint.** For High-risk milestones,
    stop after Phase 4's baseline and ask for operator
    approval before implementation continues, unless a project

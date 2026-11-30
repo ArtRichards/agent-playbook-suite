@@ -51,6 +51,13 @@ phase.
   model's Check calibration rule; preserve the agreed behavior and coverage.
 - Do not special-case visible examples, fixture names, literals, or
   test-only branches.
+- Keep waiting short without lowering the bar (see the shared quality
+  model's Gate run time and concurrency). Run independent commands and
+  tests at the same time. Between implementation steps, block only on the
+  step check; the full gate blocks Phase 8 and step completion, and the
+  deep gate blocks milestone completion. Reuse a gate result while no gate
+  input has changed, and say when a result is reused. Record each
+  concurrent command's output, exit status, and duration separately.
 - Taste is part of the quality model (see the shared quality model's
   Taste model): taste anchors are recorded at Phase 1, honored during
   implementation, and every taste finding raised in review is triaged —
@@ -143,7 +150,11 @@ phase.
   choose cases that reject a plausible wrong result under the shared model's
   Check calibration rule; add negative and boundary cases where they clarify
   the contract or cover meaningful risk; propose hidden/generalization categories
-  separately; justify any new mocks.
+  separately; justify any new mocks; write each new or actively modified
+  test to be parallel-safe under the shared quality model (a free port, its
+  own temporary directory and data, no dependence on order or on another
+  test's state) and record its isolation class in the test matrix when it is
+  not independent.
 - **Deliverables:** Test or check module(s) with clear names and
   docstrings; minimum coverage targets noted where applicable; test
   matrix updated with visible tests/checks and hidden/generalization
@@ -165,6 +176,8 @@ phase.
         adequate GREEN baseline suffices; add tests only for an actual gap.
   - [ ] Hidden/generalization categories are recorded without leaking private cases.
   - [ ] New mocks are listed and justified.
+  - [ ] New and actively modified tests are parallel-safe, or the shared
+        resource that prevents it is recorded with the test's isolation class.
 - **Docs touchpoints:** standard per-phase set above.
 
 ## Phase 3 — Create Data/Fixtures
@@ -175,12 +188,14 @@ phase.
   adversarial, and realistic fixtures where applicable; cover the
   enums / statuses / variants required by the changed behavior; ensure correctness for money,
   date-handling, edge sizes; add at least one real-path fixture
-  where mocks are used.
+  where mocks are used; give each test its own mutable data, and build an
+  expensive shared fixture once per run and share it read-only.
 - **Deliverables:** Fixture files or factory helpers; integrity
   checked.
 - **Exit:** Data loads cleanly; represents every required variant;
   hidden cases are not encoded into visible fixtures; no fixture
-  exists only to satisfy a narrow visible assertion.
+  exists only to satisfy a narrow visible assertion; no fixture is mutable
+  state shared between tests.
 - **Docs touchpoints:** standard per-phase set above.
 
 ## Phase 4 — Run Tests (RED Baseline)
@@ -188,9 +203,13 @@ phase.
 - **Objective:** Confirm the intended baseline: RED for new or corrected
   behavior; adequate GREEN coverage for a behavior-preserving refactor.
 - **Activities:** Run the focused product tests and any explicit
-  non-product checks selected for this phase; capture results
-  verbatim; inspect already-green visible tests/checks; check that
-  the test matrix is complete enough to proceed.
+  non-product checks selected for this phase, concurrently where they are
+  independent; capture each command's results verbatim and separately;
+  inspect already-green visible tests/checks; check that
+  the test matrix is complete enough to proceed. The step's review-ready
+  commit also needs one full-gate result in the expected state (the new or
+  corrected behavior RED for its intended reason, everything else GREEN),
+  under the shared quality model's gate tiers and reuse rule.
 - **Deliverables:** Test/check output with the expected state and its reason
   in the existing impl log; baseline status summarized in the test matrix when
   useful.
@@ -253,7 +272,10 @@ phase.
 - **Deliverables:** Offline/core provider or module implemented;
   helpers factored.
 - **Exit:** Target tests passing in offline/core mode; no
-  regressions in existing suites.
+  regressions in existing suites. Between implementation steps in
+  Phases 5–7 the step check is the blocking evidence; a full gate may run
+  in the background on a snapshot of the last commit, and Phase 8 settles
+  the full result.
 - **Docs touchpoints:** standard per-phase set above.
 
 ## Phase 7 — Update Tool/Wrapper Layer
@@ -277,10 +299,18 @@ phase.
 
 - **Objective:** Achieve a passing state for the implemented
   path(s) and satisfy the risk-appropriate gate.
-- **Activities:** Run focused suites; iterate fixes; keep a
-  changelog in the impl log; run the selected product gates and
-  explicit non-product checks for the milestone's Risk Level.
-- **Deliverables:** Passing test/check output; notes on any flaky cases;
+- **Activities:** Run focused suites; iterate fixes on the step check; keep a
+  changelog in the impl log; then run the full gate for the milestone's
+  Risk Level once on the phase's commit — the selected product gates and
+  explicit non-product checks, as concurrent commands — unless a result
+  already applies under the shared quality model's reuse rule. Start any
+  selected deep gate at the same time when it shares no exclusive resource
+  with the full gate. Fix a test that fails only under concurrency at its
+  isolation; do not retry it to green.
+- **Deliverables:** Passing test/check output for each command, with the
+  commit it ran on and its duration; the slowest test files and the run time
+  against the project's budget, where the runner reports them; notes on any
+  flaky or concurrency-sensitive cases;
   coverage / property / hidden smoke / mock audit / security /
   schema / benchmark / mutation summaries where required.
 - **Exit:** Selected gates for the Risk Level are green or
@@ -306,7 +336,13 @@ phase.
 - **Activities:** Depending on project type, run API integration,
   UI browser checks, CLI dogfooding, benchmark validation,
   migration rehearsal, realistic fixture runs, or manual
-  exploratory acceptance. Add online / remote paths only when the
+  exploratory acceptance. A milestone that owns a page or screen runs its
+  acceptance browser check here, as the shared quality model's Browser
+  checks section defines it: headless, against the built artifact, with
+  expectations from the contract or use cases, failing on console errors and
+  page exceptions, and saving a screenshot of each flow outside the
+  checkout. Independent acceptance runs execute at the same time. Add
+  online / remote paths only when the
   milestone actually owns them. Integration checks may run earlier when useful;
   this phase confirms acceptance and also runs the liveness walk: trace
   backward from the observable outputs and flag anything the
@@ -316,6 +352,8 @@ phase.
   minimality finding for taste triage / the simplify pass.
 - **Deliverables:** Integration or acceptance results; realistic
   fixture metrics; benchmark or migration evidence where relevant;
+  the browser check's result and screenshot location for a
+  user-interface milestone, or `not configured` with the recorded blocker;
   clear TODOs for blocked external dependencies.
 - **Exit:** The milestone's user-visible or integration behavior
   is accepted for its Risk Level, or blocked items are documented
@@ -332,8 +370,12 @@ phase.
 - **Objective:** Final polish and handoff readiness.
 - **Activities:**
   - Run the project quality gate or the relevant configured subset
-    (`make format && make lint && make typecheck && make test` or
-    project equivalent).
+    (`make format`, `make lint`, `make typecheck`, `make test`, or the
+    project equivalent) as concurrent commands, reusing a result that still
+    applies under the shared quality model's reuse rule.
+  - Record the step-check, full-gate, and deep-gate durations against the
+    project's run-time budget; log an overrun as an open
+    `<project-path>followup-log.md` entry.
   - Update the test matrix.
   - Summarize adequacy results.
   - Record hidden-generalization gap if visible and hidden pass
@@ -410,7 +452,8 @@ After every phase, regardless of which one:
 
 ## Phase ordering invariants
 
-- **Phases run sequentially.** Never skip ahead.
+- **Phases run sequentially.** Never skip ahead. Concurrency applies to
+  independent work inside a phase, never to the phase order.
 - **Phase 4 must establish the intended baseline** — new or corrected behavior
   requires meaningful RED; a pure refactor may use adequate GREEN coverage.
   Do not manufacture failures or add mutation checks to satisfy this phase.
@@ -420,7 +463,8 @@ After every phase, regardless of which one:
   explicitly allows automatic continuation.
 - **Phase 8 selected gates must be GREEN before Phase 9.** A flaky
   selected test is not GREEN; either fix the flake or scope it out
-  with a documented TODO before proceeding.
+  with a documented TODO before proceeding. A test that passes alone and
+  fails beside others is flaky in this sense.
 - **Risk gates are cumulative by default.** Lite gates are the base
   for Standard; Standard gates are the base for High unless project
   policy selects a lighter equivalent or marks a gate not applicable.

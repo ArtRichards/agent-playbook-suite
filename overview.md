@@ -136,6 +136,8 @@ Before counting a check as evidence, establish what wrong answer it can reject.
 Expectations follow agreed behavior or trustworthy references. Reuse adequate
 tests; once selected checks pass and concrete concerns are resolved, stop
 expanding testing. Deeper checks address a demonstrated gap or project requirement.
+Independent checks run concurrently, agents wait only on a fast step check
+between implementation steps, and a gate result is reused until an input changes.
 
 At the end of completed autonomous Steps 0–2, the conductor freezes one
 evidence packet and attempts one isolated Claude-family review and one isolated
