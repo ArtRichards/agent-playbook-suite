@@ -8,9 +8,10 @@ resumable by keeping project state on disk instead of in chat, with optional
 evidence-backed technical exploration when an implementation route is genuinely
 uncertain.
 
-Start with the blog post:
+Start with the blog posts:
 
 - [How I run Claude Code on multi-week projects]({{ site.baseurl }}/blog/)
+- [How I turn a product walkthrough into shipped milestones]({{ site.baseurl }}/blog/product-feedback/)
 
 Technical references are available in the source repository:
 

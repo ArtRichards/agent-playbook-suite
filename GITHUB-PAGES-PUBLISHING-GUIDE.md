@@ -3,7 +3,7 @@
 Lifecycle: active
 Role: guide
 Project: agent-playbook-suite
-Updated: 2026-10-29
+Updated: 2026-12-08
 
 This guide describes how to turn this folder into the public `agent-playbook-suite` GitHub repository and publish a GitHub Pages site from it, while keeping the Markdown files in the repository as public technical reference material.
 
@@ -329,7 +329,7 @@ For future edits:
    docs check .
    docs index --root .
    ```
-3. If `site/blog.md` is copied from `blog-post.md`, keep them in sync manually, or add a later script to generate the site page from the source file.
+3. If `site/blog.md` is copied from `blog-post.md`, keep them in sync manually, or add a later script to generate the site page from the source file. The second post follows the same rule: `site/blog-product-feedback.md` (permalink `/blog/product-feedback/`) is copied from `blog-post-product-feedback.md`.
 4. Commit and push.
 5. GitHub Actions redeploys Pages.
 
