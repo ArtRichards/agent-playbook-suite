@@ -22,7 +22,7 @@ _Generated 2026-12-08. 14 docs active, 0 archived._
 
 ### Active — Notes
 
-- [blog-post-product-feedback.md](blog-post-product-feedback.md) — _notes_ — You build an app with agents for a month. Then you sit down and use it for half an hour, and find a lot wrong with it.…. Updated 2026-12-08.
+- [blog-post-product-feedback.md](blog-post-product-feedback.md) — _notes_ — When I review a feature, I record my screen while I work through one task. If I get stuck, I say what I expected to…. Updated 2026-12-08.
 - [blog-post.md](blog-post.md) — _notes_ — One Claude Code session decides the API. The next writes tests against a different shape. A week later, a fresh agent…. Updated 2026-11-30.
 - [AGENTS.md](AGENTS.md) — _notes_ — This project produces public documentation and marketplace package metadata for Agent Playbook Suite: one suite plugin…. Updated 2026-10-29.
 - [CLAUDE.md](CLAUDE.md) — _notes_ — This project produces public documentation and marketplace package metadata for Agent Playbook Suite: one suite plugin…. Updated 2026-10-29.
