@@ -11,7 +11,7 @@ uncertain.
 Start with the blog posts:
 
 - [How I run Claude Code on multi-week projects]({{ site.baseurl }}/blog/)
-- [How I turn a product walkthrough into shipped milestones]({{ site.baseurl }}/blog/product-feedback/)
+- [What to fix after a product walkthrough]({{ site.baseurl }}/blog/product-feedback/)
 
 Technical references are available in the source repository:
 
