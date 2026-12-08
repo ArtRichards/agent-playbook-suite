@@ -4,12 +4,9 @@ title: How I turn a product walkthrough into shipped milestones
 permalink: /blog/product-feedback/
 ---
 
-My last walkthrough of the app took 35 minutes and turned up 19 issues. I
-recorded my screen so I could review each problem later and decide what to
-fix first.
-
-I use [Product Feedback Workflow](https://github.com/ArtRichards/product-feedback-workflow)
-to make a report from the recording. Each entry says what happened, where it
+I record my screen as I test the app, then use
+[Product Feedback Workflow](https://github.com/ArtRichards/product-feedback-workflow)
+to list the problems in the recording. Each entry says what happened, where it
 happened and when to look in the video. I check the details against the
 recording, choose a priority and ask an agent to add the issue to Plane, my
 issue tracker. If the same problem comes up again, I add the new example to
