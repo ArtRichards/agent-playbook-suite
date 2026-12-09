@@ -7,8 +7,8 @@ description: Prepare a product review for a merged milestone on request. Confirm
 
 Run when the operator asks for the post-merge handoff, for example
 `/prepare-milestone-review session-storage`. The output is a local review
-record and, where linked, a reviewer-ready ticket. **Under Review means a
-the milestone is deployed and ready for the reviewer to click through on
+record and, where linked, a reviewer-ready ticket. **Under Review means the
+milestone is deployed and ready for the reviewer to click through on
 staging.** Assume staging and reviewer access are already in place.
 
 ## Locate the delivered change
@@ -46,9 +46,9 @@ destination is staging. A successful deploy job in the main pipeline is
 sufficient, even if the CI system has no environment named “staging”.
 
 Record the deployment run or release ID, its result and the deployed revision.
-Use the deploy job's result, not a green build, tests or a skipped deploy.
+A green build, passing tests or a skipped deploy cannot confirm deployment.
 If the deploy is running, follow the existing run to its outcome when feasible.
-If deployment is failed, unconfirmed, or rolled back to a revision missing
+If deployment failed, is unconfirmed, or rolled back to a revision missing
 the change, save the evidence gathered so far and leave tickets pending.
 This is a read-only check. Leave deployments, staging configuration, accounts
 and access checks to the existing project workflow.
