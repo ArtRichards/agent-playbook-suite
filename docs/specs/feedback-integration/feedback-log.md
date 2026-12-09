@@ -32,6 +32,14 @@ Related process: [Feedback Integration Process](process.md)
 
 ## Entries
 
+### 2026-12-09 — Propose milestones from product feedback
+
+The operator wants to gather issues into milestones before defining their
+contracts. The product-feedback repo or tool supplies the findings, original
+rationale and source references. Present candidates first. Carry the selected
+scope and sources into the plan and the primary milestone, then link existing
+tickets back once the document has a durable URL.
+
 ### 2026-12-09 — Product review after merge
 
 The operator requested an optional post-merge skill that connects the original

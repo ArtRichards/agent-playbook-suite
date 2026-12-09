@@ -136,6 +136,9 @@ READ first:
     {tracker_path} row for {milestone_slug}.
   - Existing milestone docs and logs. Match their structure, sections, depth,
     and style EXACTLY without copying ordinal identity conventions.
+  - If the plan cites feedback or issues, follow the creation instructions in
+    `{skill_dir}/../propose-milestones/references/source-handoff.md` and
+    preserve the source-to-scope mapping in the primary milestone.
   - The tracker-linked planning detail for this milestone (goal, scope, exit
     criteria), the charter, and the pinned specs.
   - `{project_path}use-cases.md` when it exists, and the project's scope and

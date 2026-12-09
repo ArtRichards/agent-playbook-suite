@@ -35,6 +35,12 @@ Do **not** apply when:
 - The user wants a one-off TDD phase on something unrelated to a
   milestone — walk the phases by hand without invoking this skill.
 
+When the user is still grouping feedback into potential milestones, use
+[propose-milestones](../propose-milestones/SKILL.md). When materializing a
+selected row that has feedback or issue references, follow the
+[source handoff](../propose-milestones/references/source-handoff.md) to carry
+its scope and sources into the primary milestone and report pending backlinks.
+
 ## Substance lives in references/
 
 This SKILL.md is intentionally short. The full procedure lives in:

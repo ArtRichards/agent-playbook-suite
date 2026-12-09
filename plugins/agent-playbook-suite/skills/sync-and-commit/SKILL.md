@@ -548,3 +548,9 @@ Review every file that will be committed:
 
 Never use `--no-verify` or otherwise bypass git hooks unless
 the operator explicitly asks.
+
+When a newly materialized milestone cites existing tickets, finish its
+authorized [source handoff](../propose-milestones/references/source-handoff.md)
+after verifying the pushed document permalink. Also resume any previously
+pending backlink requested by the caller. Report the resulting comment or
+pending reason in the sync result.

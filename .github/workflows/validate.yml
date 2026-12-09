@@ -60,6 +60,7 @@ jobs:
               "project-foundation",
               "ship-milestone",
               "prepare-milestone-review",
+              "propose-milestones",
               "simplify",
               "sync-and-commit",
               "use-cases",
@@ -95,7 +96,7 @@ jobs:
           import yaml
 
           skills = Path("plugins/agent-playbook-suite/skills")
-          required = {"explore", "manage-milestone-tracker", "prepare-milestone-review"}
+          required = {"explore", "manage-milestone-tracker", "prepare-milestone-review", "propose-milestones"}
 
           for skill in required:
               path = skills / skill / "agents" / "openai.yaml"
@@ -362,7 +363,7 @@ jobs:
           for name in (
               "project-foundation", "use-cases", "explore",
               "manage-milestone-tracker", "create-milestones", "ship-milestone",
-              "sync-and-commit", "simplify", "prepare-milestone-review",
+              "sync-and-commit", "simplify", "prepare-milestone-review", "propose-milestones",
           ):
               require(skills / name / "SKILL.md", link)
 
