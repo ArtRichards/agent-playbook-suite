@@ -22,6 +22,7 @@ The suite contains exactly these skills:
 - `use-cases`
 - `explore`
 - `manage-milestone-tracker`
+- `propose-milestones`
 - `create-milestones`
 - `ship-milestone`
 - `sync-and-commit`
@@ -72,9 +73,9 @@ binary drifts from the pin. The maintainer refresh step above, not a byte-for-by
 CI comparison, keeps the vendored `docs` skill aligned with that release. Always
 bump the pin to the newest release rather than holding it back.
 
-The nine workflow skills — `project-foundation`, `use-cases`, `explore`,
+The ten workflow skills — `project-foundation`, `use-cases`, `explore`,
 `manage-milestone-tracker`, `create-milestones`, `ship-milestone`,
-`sync-and-commit`, `simplify`, and `prepare-milestone-review` — are
+`propose-milestones`, `sync-and-commit`, `simplify`, and `prepare-milestone-review` — are
 maintained directly in this repository under
 `plugins/agent-playbook-suite/skills/`. This repository is
 their source of truth: edit them in place. The five formerly standalone
@@ -95,7 +96,7 @@ find plugins/agent-playbook-suite/skills -mindepth 1 -maxdepth 1 -type d -printf
 find plugins/agent-playbook-suite/skills -name .git -print
 ```
 
-The first command should print the ten skill directories and, if present,
+The first command should print the eleven skill directories and, if present,
 `_shared`. The second command should print nothing. Each skill directory must
 contain `SKILL.md`; `_shared` must only contain reusable references.
 
@@ -142,6 +143,7 @@ expected = {
     "project-foundation",
     "ship-milestone",
     "prepare-milestone-review",
+    "propose-milestones",
     "simplify",
     "sync-and-commit",
     "use-cases",
@@ -172,7 +174,7 @@ python3 - <<'PY'
 from pathlib import Path
 import yaml
 
-for skill in ("explore", "manage-milestone-tracker", "prepare-milestone-review"):
+for skill in ("explore", "manage-milestone-tracker", "prepare-milestone-review", "propose-milestones"):
     path = Path("plugins/agent-playbook-suite/skills") / skill / "agents" / "openai.yaml"
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
     interface = data.get("interface") if isinstance(data, dict) else None
@@ -321,14 +323,14 @@ claude plugin marketplace add ./
 claude plugin install agent-playbook-suite@agent-playbook-suite
 ```
 
-Restart the relevant agent and confirm the nine workflow skills plus `docs`
+Restart the relevant agent and confirm the ten workflow skills plus `docs`
 are discoverable.
 
 For both smoke tests, also confirm:
 
 - `docs`, `project-foundation`, `use-cases`, `explore`,
   `manage-milestone-tracker`, `create-milestones`, `ship-milestone`,
-  `sync-and-commit`, `simplify`, and `prepare-milestone-review` are installed;
+  `propose-milestones`, `sync-and-commit`, `simplify`, and `prepare-milestone-review` are installed;
 - `_shared` is present as a required reference directory in the full plugin
   install and is not exposed as an invokable skill;
 - the shared quality model, milestone-tracker contract, and

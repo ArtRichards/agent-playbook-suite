@@ -7,7 +7,7 @@ Updated: 2026-12-09
 
 Agent Playbook Suite is a public plugin for Codex and Claude Code that keeps
 long-running software work understandable across agents and sessions. It
-bundles nine workflow skills plus the supporting
+bundles ten workflow skills plus the supporting
 [`docs`](https://github.com/ArtRichards/docs-cli) skill; those workflows use
 the separately installed `docs-cli` runtime.
 
@@ -44,6 +44,7 @@ of the work.
 | [`use-cases`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/use-cases) | Record how people should use the result so milestone tests start from user-visible behavior. |
 | [`explore`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/explore) | Compare genuinely uncertain implementation routes using repository evidence and bounded probes. |
 | [`manage-milestone-tracker`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/manage-milestone-tracker) | Insert, reorder, pause, resume, cancel, and select semantic milestones without implementing them. |
+| [`propose-milestones`](plugins/agent-playbook-suite/skills/propose-milestones/SKILL.md) | Group product-feedback findings and issues by user outcome and carry selected proposals into the milestone plan. |
 | [`create-milestones`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/create-milestones) | Materialize and advance a milestone interactively through the ten TDD phases. |
 | [`ship-milestone`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/ship-milestone) | Conduct an eligible milestone autonomously through planning, implementation, review, simplification, and closeout. |
 | [`sync-and-commit`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/sync-and-commit) | Verify code, docs, tracker, and git state, then commit and push safely. |

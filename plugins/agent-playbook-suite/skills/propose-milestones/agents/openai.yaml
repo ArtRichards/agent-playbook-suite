@@ -1,0 +1,4 @@
+interface:
+  display_name: "Propose Milestones"
+  short_description: "Group product feedback into milestone proposals"
+  default_prompt: "Use $propose-milestones to turn this project's product-feedback findings and linked issues into milestone proposals I can choose from."

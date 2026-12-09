@@ -17,6 +17,7 @@ The suite plugin includes:
 - `use-cases`
 - `explore`
 - `manage-milestone-tracker`
+- `propose-milestones`
 - `create-milestones`
 - `ship-milestone`
 - `sync-and-commit`
@@ -68,6 +69,17 @@ Autonomous `ship-milestone` steps end with three isolated reviews: a
 Claude-family and GPT-family technical pair, and a product-use review that
 walks the milestone's use cases as the user and flags flows that are hard to
 complete or work shaped around the implementation instead of that user.
+
+## Propose milestones from product feedback
+
+Try “Use $propose-milestones on the latest product-feedback session. Show me
+candidate milestones and which findings already have planned work.” Supply a
+specific feedback folder, session or issue list to narrow the scope.
+
+Each candidate explains the user outcome, the findings it covers and how to
+verify it. Proposals stay in the conversation until you select one for the
+plan. The selected scope and source references carry through milestone creation
+and into backlinks on the existing tickets once a durable milestone URL exists.
 
 ## Prepare a milestone for product review
 
@@ -169,7 +181,7 @@ Gemini CLI and OpenCode do not consume the Codex or Claude plugin marketplace
 manifests directly. The portable skill payload lives at
 `plugins/agent-playbook-suite/skills/` for agents that support direct skill
 directories. For a manual install, check out this repository and point the agent
-at the relevant skill subdirectory. The nine workflow skills are maintained
+at the relevant skill subdirectory. The ten workflow skills are maintained
 here. The five formerly standalone workflow-skill repositories are archived and
 read only; `use-cases`, `explore`, and `manage-milestone-tracker` originate in
 this suite.
@@ -192,6 +204,7 @@ plugins/agent-playbook-suite/
     use-cases/
     explore/
     manage-milestone-tracker/
+    propose-milestones/
     create-milestones/
     ship-milestone/
     sync-and-commit/

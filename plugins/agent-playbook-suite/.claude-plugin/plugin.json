@@ -1,7 +1,7 @@
 {
   "name": "agent-playbook-suite",
-  "description": "A curated suite of agent workflow skills for docs-backed project planning, semantic milestone tracking, technical exploration, delivery, verification, simplification, and staging product review.",
-  "version": "0.13.1",
+  "description": "A curated suite of agent workflow skills for docs-backed project planning, feedback-driven milestone planning, semantic milestone tracking, technical exploration, delivery, verification, simplification, and staging product review.",
+  "version": "0.14.0",
   "author": {
     "name": "Art Richards"
   }
