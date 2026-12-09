@@ -41,6 +41,13 @@ and requested use of the project's feedback tool or folder when available.
 The skill owns the local review record, screenshots and per-ticket handoff.
 Shipping retains responsibility for the branch stack and archive closeout.
 
+A disposable two-session feedback project exercised repeated finding IDs,
+browser capture, a ticket with an interrupted handoff, a second ticket with a
+pending upload, and a tracker-free API milestone. Both docs trees passed
+validation. Repeating the handoff retained the first ticket's review comment,
+attachment and human reply. These checks used a simulated staging deployment
+and Plane fixture.
+
 ### 2026-11-30 — Start from the user: reachability, product-first resolution, and a fourth blocker disposition
 
 - Source: direct operator feedback from running `create-milestones` and `ship-milestone`.

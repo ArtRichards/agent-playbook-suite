@@ -30,8 +30,9 @@ screenshot and verification steps. For `product-feedback-workflow`, consume
 the existing `product-feedback-<date>.md` report in the session folder.
 Match project, session and finding ID together, since IDs can repeat across
 sessions. Follow explicit ticket mappings in these sources. Cite the source
-path or restricted permalink and use the recorded product rationale where
-available. Reuse existing analysis without re-ingesting the recording or
+permalink or source path and use the recorded product rationale where
+available. For a private report outside the docs tree, use an authorized
+permalink or a path in inline code so the managed document passes link checks. Reuse existing analysis without re-ingesting the recording or
 publishing original private media. If the tool or folder is absent, use the
 milestone and ticket sources available.
 
