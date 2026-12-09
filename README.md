@@ -75,7 +75,8 @@ After the full milestone merges to `main`, ask to run
 `prepare-milestone-review <milestone>`. It checks the existing deployment run
 and assumes the normal deploy goes to staging and reviewers already have access.
 It uses the project's feedback tool or folder when available and saves the
-original use case, captioned evidence and reviewer steps under `reviews/`.
+original use case, captioned screenshots from both the build and staging when
+available, and reviewer steps under `reviews/`.
 After confirming deployment it publishes the evidence to each linked ticket
 and moves ready tickets to Under Review for the reviewer's staging walkthrough.
 Projects without a tracker still get the local record.

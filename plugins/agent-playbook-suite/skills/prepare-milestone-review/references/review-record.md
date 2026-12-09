@@ -24,8 +24,10 @@ or flags already documented by the project.
 
 ## Evidence
 
-Group screenshots or command/API transcripts by finding. Caption each with
-the capture environment, build, date, action and visible result. Document any failed check or gap.
+For each visual finding, link the **Build** and **Staging** screenshots
+separately. Caption each with the revision or build ID, date, action and
+visible result. If a view is unavailable, name the source and reason. Record
+any discrepancy between views. For nonvisual work, link labeled transcripts.
 
 ## Ticket handoff
 

@@ -55,14 +55,25 @@ and access checks to the existing project workflow.
 
 ## Gather the walkthrough evidence
 
-Capture the original task through its normal entry point with shareable sample
-data, or reuse screenshots and demonstrations from the delivered revision.
-Use staging captures when readily available, otherwise use labeled local or
-CI evidence of the merged behavior. Save a few captioned screenshots, or the
-relevant command or API response for nonvisual work. Record the capture source
-and build. Identify original feedback images as before-images. Give the
-reviewer the actions to try, expected outcome and the usual staging entry
-point when known. The reviewer performs the staging click-through.
+For each visual finding, collect screenshots from **both the build and
+staging** whenever possible. On the build side, capture the merged build
+locally or use screenshots from its CI artifacts. On the staging side, capture
+the same screen on the deployed site using existing access, or reuse a capture
+attributable to that deployment. Look for each source independently. Make the
+action and sample data comparable so the reviewer can see any difference.
+
+Save both originals separately with source-specific names such as
+`calendar-error-build.png` and `calendar-error-staging.png`. Caption each
+with its source, revision or build ID, action and observed result. If one
+source is unavailable, keep the available capture and note the gap. A missing
+second view alone does not block handoff. If the two views disagree about the
+feature, record what differs and keep the affected ticket pending. Keep
+original feedback images labeled as before-images. For nonvisual work, capture
+the relevant command or API response, labeled by source.
+
+Give the reviewer the actions to try, expected outcome and usual staging entry
+point when known. A staging screenshot complements the deployment record.
+The reviewer performs the acceptance walkthrough.
 
 Keep credentials, personal data and private recording contents out of
 shareable artifacts. Cite restricted sources at their existing access level.
