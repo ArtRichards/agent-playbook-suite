@@ -12,16 +12,17 @@ the owner. If a mapping is ambiguous, record the gap.
    and include a visible milestone reference in the comment. Reconcile
    previous writes using the saved IDs and the remote list.
 2. Upload sanitized screenshots through a supported attachment path or
-   publish a durable authorized link. The Plane connector's
+   publish a durable authorized link. Preserve both Build and Staging labels
+   when attaching or linking the screenshots for this finding. The Plane connector's
    `workitem_attachment.upload_from_url` fetches an already public URL
    server-side. For private evidence, use a supported authenticated upload or
    link to an existing reviewer-accessible private location. Keep local-only
    files pending until a reviewer can open them. Verify each attachment
    belongs to the intended item and matches the captured evidence.
 3. Create or update the skill's own `workitem_comment` with the finding,
-   impact, rationale, reviewer steps, clickable staging URL and evidence.
+   impact, rationale, reviewer steps, confirmed deployment, staging entry point if known, and evidence.
    Escape text for Plane's HTML comment field. Retrieve the saved comment,
-   check the links and record the comment ID or permalink locally.
+   check the published evidence links and record the comment ID or permalink locally.
 4. Re-read the work item. If still eligible, call `workitem.update` with
    the resolved project ID, work item ID and `state` UUID as the only
    changed field. Retrieve the item and record the confirmed state. If

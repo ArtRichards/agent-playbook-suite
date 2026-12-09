@@ -465,8 +465,8 @@ budget. Leave branches for operator
 review and merge; never merge to `main`.
 
 In the handoff, mention the optional [prepare-milestone-review skill](../prepare-milestone-review/SKILL.md).
-The operator can invoke it after the full milestone merges to demonstrate the
-use case on staging and prepare the linked tickets for product review.
+The operator can invoke it after the full milestone merges to `main` to confirm deployment
+and prepare the linked tickets for the reviewer’s staging walkthrough.
 
 ## Triage rules
 

@@ -1,15 +1,15 @@
 ---
 name: prepare-milestone-review
-description: Prepare a product review for a merged milestone on request. Replay its use cases on staging, save screenshots and feedback context locally, and publish verified evidence to linked tickets before moving them to Under Review.
+description: Prepare a product review for a merged milestone on request. Confirm deployment after merge to main, save screenshots and feedback context locally, and publish verified evidence to linked tickets before moving them to Under Review.
 ---
 
 # Prepare milestone review
 
 Run when the operator asks for the post-merge handoff, for example
 `/prepare-milestone-review session-storage`. The output is a local review
-record and, where linked, a reviewer-ready ticket. **Under Review means a
-reviewer can click through the demonstrated use case on staging.** Acceptance
-belongs to the reviewer.
+record and, where linked, a reviewer-ready ticket. **Under Review means the
+milestone is deployed and ready for the reviewer to click through on
+staging.** Assume staging and reviewer access are already in place.
 
 ## Locate the delivered change
 
@@ -36,41 +36,58 @@ permalink or a path in inline code so the managed document passes link checks. R
 publishing original private media. If the tool or folder is absent, use the
 milestone and ticket sources available.
 
-Confirm the entire milestone reached its intended target branch using the
-merged PR and integrated commit, or equivalent Git evidence. For squash or
-rebase, use the integrated revision from the forge or target history. A
-completed tracker row or a merge between steps is insufficient. If integration
-is uncertain, record the gap locally and stop before publishing.
+## Confirm deployment after merge to main
 
-## Demonstrate it on staging
+Find the merge of the full milestone into `main` and record the integrated
+revision. For squash or rebase use the revision on `main`. Check the project's
+existing deployment history for a successful post-merge deployment of that
+revision, or a later `main` revision containing it. The normal deployment
+destination is staging. A successful deploy job in the main pipeline is
+sufficient, even if the CI system has no environment named “staging”.
 
-Find the staging entry URL and deployed build in project deployment records
-or the product's build information. Confirm the deployment contains the
-integrated revision, including when staging has advanced. Open the URL using
-the intended reviewer role, required flags and shareable sample data. Replay
-the original task through its normal entry point. Capture the starting
-conditions, actions and visible outcome so another person can repeat them.
-Ensure the fixture remains usable or give reproducible setup steps.
+Record the deployment run or release ID, its result and the deployed revision.
+A green build, passing tests or a skipped deploy cannot confirm deployment.
+If the deploy is running, follow the existing run to its outcome when feasible.
+If deployment failed, is unconfirmed, or rolled back to a revision missing
+the change, save the evidence gathered so far and leave tickets pending.
+This is a read-only check. Leave deployments, staging configuration, accounts
+and access checks to the existing project workflow.
 
-Save a small set of real screenshots with captions explaining what each one
-proves. Use a genuine before-image if available and suitable for sharing.
-For nonvisual work, capture the relevant command or request and response,
-and identify the staging workflow a reviewer can open to verify it. If there
-is no reviewer-accessible staging path, the evidence is local and the ticket
-stays pending. A local replay can help diagnose a gap. Label its environment.
+## Gather the walkthrough evidence
+
+For each visual finding, collect screenshots from **both the build and
+staging** whenever possible. On the build side, capture the merged build
+locally or use screenshots from its CI artifacts. On the staging side, capture
+the same screen on the deployed site using existing access, or reuse a capture
+attributable to that deployment. Look for each source independently. Make the
+action and sample data comparable so the reviewer can see any difference.
+
+Save both originals separately with source-specific names such as
+`calendar-error-build.png` and `calendar-error-staging.png`. Caption each
+with its source, revision or build ID, action and observed result. If one
+source is unavailable, keep the available capture and note the gap. A missing
+second view alone does not block handoff. If the two views disagree about the
+feature, record what differs and keep the affected ticket pending. Keep
+original feedback images labeled as before-images. For nonvisual work, capture
+the relevant command or API response, labeled by source.
+
+Give the reviewer the actions to try, expected outcome and usual staging entry
+point when known. A staging screenshot complements the deployment record.
+The reviewer performs the acceptance walkthrough.
+
 Keep credentials, personal data and private recording contents out of
 shareable artifacts. Cite restricted sources at their existing access level.
 
 ## Save the milestone record
 
 Use the [review record template](references/review-record.md). Save one record
-per milestone, including when staging, source material or the tracker is
+per milestone, including when deployment evidence, source material or the tracker is
 unavailable. In the project's docs tree, create
 `<project-path>reviews/<artifact-stem>.md` with
 `docs new notes <project-path>reviews/<artifact-stem> --project <project>`
 from the docs root. Reopen that file on reruns. Keep its images under
 `<project-path>reviews/<artifact-stem>/`, linked with relative paths. Record
-the integrated revision and the tested staging revision separately.
+the integrated revision, deployed revision and capture source separately.
 
 Add one body link in the milestone detail section of the live plan and link
 back to the archived primary from the review record. Preserve the canonical
@@ -87,10 +104,10 @@ the configured tracker and project. For Plane, follow the
 [Plane handoff](references/plane.md). If there is no tracker, finish locally.
 If ticket identity or project access is missing, record what is needed.
 
-For each ticket, establish that **all of its in-scope findings** pass on the
-verified staging build. Publish one ticket-specific review comment with the
-original problem and source, rationale, observed impact, staging entry URL,
-role, steps, expected result and evidence. Keep the original issue description.
+After confirming deployment, match the evidence to each ticket’s in-scope
+findings. Publish one ticket-specific review comment with the original problem
+and source, rationale, observed impact, deployment reference, known staging
+entry point, steps, expected result and evidence. Keep the original issue description.
 Attach the evidence or use durable links accessible to the ticket audience.
 Read back the comment and verify the evidence opens before changing state.
 Resolve the project's exact Under Review state or explicitly configured
@@ -99,9 +116,9 @@ result. Respect a closed ticket or a concurrent human decision. Record an
 ambiguous state mapping for the operator.
 
 Reuse this milestone's existing comment and attachments on retry. After an
-interrupted or ambiguous write, read back before retrying. Recheck staging
+interrupted or ambiguous write, read back before retrying. Recheck the deployment record
 before any pending transition. Preserve reviewer replies. Handle tickets
-independently. A failing finding, a missing screenshot upload or inaccessible
-staging keeps that ticket pending while other demonstrated tickets can
-advance. Report the local path, staging URL, per-ticket outcome and the exact
+independently. A failing finding, a missing screenshot upload or unconfirmed
+deployment keeps that ticket pending while other demonstrated tickets can
+advance. Report the local path, deployment reference, per-ticket outcome and the exact
 remaining action, using the [operator interaction guidance](../_shared/references/operator-interaction.md).
