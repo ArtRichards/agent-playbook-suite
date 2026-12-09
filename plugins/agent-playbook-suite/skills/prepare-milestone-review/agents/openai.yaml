@@ -1,0 +1,6 @@
+interface:
+  display_name: "Prepare Milestone Review"
+  short_description: "Prepare staging evidence for product review"
+  default_prompt: "Use $prepare-milestone-review to demonstrate a merged milestone on staging and hand its evidence to the linked tickets."
+policy:
+  allow_implicit_invocation: false

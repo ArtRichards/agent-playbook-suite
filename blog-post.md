@@ -3,7 +3,7 @@
 Lifecycle: active
 Role: notes
 Project: agent-playbook-suite
-Updated: 2026-11-30
+Updated: 2026-12-09
 
 One Claude Code session decides the API. The next writes tests against a
 different shape. A week later, a fresh agent reads the inconsistent repository
@@ -53,11 +53,12 @@ explains what you just installed.
 
 ## Using the playbook suite
 
-The suite provides eight workflow skills plus `docs`. `use-cases` is optional,
+The suite provides nine workflow skills plus `docs`. `use-cases` is optional,
 `create-milestones` and `ship-milestone` are alternative delivery drivers, and
 [`explore`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/explore)
 is an optional cross-cutting capability for the cases where the technical route
-is genuinely uncertain.
+is genuinely uncertain. After merge, the optional `prepare-milestone-review`
+skill replays the feedback on staging and prepares the linked tickets for review.
 
 **1. Start the project once with `project-foundation`.** The agent inspects the repo, then proposes drafts for the charter, scope, architecture, milestone plan, and test strategy. Risk defaults to Standard; the agent asks before classifying work as High. The output is a docs tree plus new agent context, an additions file when existing instructions are protected, or confirmation that the context is complete. Five living docs track status, foundation progress, risks, engineering follow-ups, and feedback.
 
