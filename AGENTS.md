@@ -3,10 +3,10 @@
 Lifecycle: active
 Role: notes
 Project: agent-playbook-suite
-Updated: 2026-10-29
+Updated: 2026-12-09
 
 This project produces public documentation and marketplace package metadata for
-Agent Playbook Suite: one suite plugin that bundles eight workflow skills plus
+Agent Playbook Suite: one suite plugin that bundles nine workflow skills plus
 the `docs` skill. The runtime CLI is `docs-cli`, published on PyPI.
 
 ## Your input

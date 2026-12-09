@@ -3,7 +3,7 @@
 Lifecycle: active
 Role: guide
 Project: agent-playbook-suite
-Updated: 2026-11-30
+Updated: 2026-12-09
 
 Agent Playbook Suite is a single marketplace-distributed plugin for agent
 workflow skills. It packages the project planning, technical exploration,
@@ -21,6 +21,7 @@ The suite plugin includes:
 - `ship-milestone`
 - `sync-and-commit`
 - `simplify`
+- `prepare-milestone-review`
 
 It intentionally does not include `next-task`.
 
@@ -67,6 +68,16 @@ Autonomous `ship-milestone` steps end with three isolated reviews: a
 Claude-family and GPT-family technical pair, and a product-use review that
 walks the milestone's use cases as the user and flags flows that are hard to
 complete or work shaped around the implementation instead of that user.
+
+## Prepare a milestone for product review
+
+After the full milestone merges to its target branch, ask to run
+`prepare-milestone-review <milestone>`. It uses the project’s feedback tool or
+folder when available, replays the reported task on staging, and saves a
+captioned review record under the project's `reviews/` directory. For each
+linked ticket, it publishes the evidence and moves the ticket to Under Review
+once a reviewer can open staging and repeat the check. Projects without a
+tracker still get the local record. Rerun the skill to finish a pending handoff.
 
 ## Install The Runtime CLI
 
@@ -156,7 +167,7 @@ Gemini CLI and OpenCode do not consume the Codex or Claude plugin marketplace
 manifests directly. The portable skill payload lives at
 `plugins/agent-playbook-suite/skills/` for agents that support direct skill
 directories. For a manual install, check out this repository and point the agent
-at the relevant skill subdirectory. The eight workflow skills are maintained
+at the relevant skill subdirectory. The nine workflow skills are maintained
 here. The five formerly standalone workflow-skill repositories are archived and
 read only; `use-cases`, `explore`, and `manage-milestone-tracker` originate in
 this suite.
@@ -183,6 +194,7 @@ plugins/agent-playbook-suite/
     ship-milestone/
     sync-and-commit/
     simplify/
+    prepare-milestone-review/
 ```
 
 The Codex and Claude marketplace files both point at the same suite plugin

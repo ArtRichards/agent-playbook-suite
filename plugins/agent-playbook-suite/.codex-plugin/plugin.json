@@ -1,7 +1,7 @@
 {
   "name": "agent-playbook-suite",
-  "version": "0.12.0",
-  "description": "A curated suite of agent workflow skills for docs-backed project planning, semantic milestone tracking, technical exploration, delivery, verification, and simplification.",
+  "version": "0.13.0",
+  "description": "A curated suite of agent workflow skills for docs-backed project planning, semantic milestone tracking, technical exploration, delivery, verification, simplification, and staging product review.",
   "author": {
     "name": "Art Richards"
   },
@@ -20,7 +20,7 @@
   "interface": {
     "displayName": "Agent Playbook Suite",
     "shortDescription": "Docs-backed planning, exploration, and delivery workflows.",
-    "longDescription": "Agent Playbook Suite bundles the docs, project-foundation, use-cases, explore, manage-milestone-tracker, create-milestones, ship-milestone, sync-and-commit, and simplify skills for durable planning, semantic milestone tracking, technical exploration, and delivery loops with Codex.",
+    "longDescription": "Agent Playbook Suite bundles the docs, project-foundation, use-cases, explore, manage-milestone-tracker, create-milestones, ship-milestone, sync-and-commit, simplify, and prepare-milestone-review skills for durable planning, semantic milestone tracking, technical exploration, and delivery loops with Codex.",
     "developerName": "Art Richards",
     "category": "Productivity",
     "capabilities": [

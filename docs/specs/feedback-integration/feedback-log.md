@@ -3,7 +3,7 @@
 Lifecycle: draft
 Role: log
 Project: agent-playbook-suite
-Updated: 2026-11-30
+Updated: 2026-12-09
 
 ## Purpose
 
@@ -31,6 +31,15 @@ Related process: [Feedback Integration Process](process.md)
 ```
 
 ## Entries
+
+### 2026-12-09 — Product review after merge
+
+The operator requested an optional post-merge skill that connects the original
+product feedback and rationale to evidence of the delivered user workflow.
+They confirmed that Under Review means a person can click through on staging
+and requested use of the project's feedback tool or folder when available.
+The skill owns the local review record, screenshots and per-ticket handoff.
+Shipping retains responsibility for the branch stack and archive closeout.
 
 ### 2026-11-30 — Start from the user: reachability, product-first resolution, and a fourth blocker disposition
 

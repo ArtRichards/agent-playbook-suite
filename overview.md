@@ -3,11 +3,11 @@
 Lifecycle: active
 Role: guide
 Project: agent-playbook-suite
-Updated: 2026-11-30
+Updated: 2026-12-09
 
 Agent Playbook Suite is a public plugin for Codex and Claude Code that keeps
 long-running software work understandable across agents and sessions. It
-bundles eight workflow skills plus the supporting
+bundles nine workflow skills plus the supporting
 [`docs`](https://github.com/ArtRichards/docs-cli) skill; those workflows use
 the separately installed `docs-cli` runtime.
 
@@ -48,6 +48,7 @@ of the work.
 | [`ship-milestone`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/ship-milestone) | Conduct an eligible milestone autonomously through planning, implementation, review, simplification, and closeout. |
 | [`sync-and-commit`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/sync-and-commit) | Verify code, docs, tracker, and git state, then commit and push safely. |
 | [`simplify`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/simplify) | Reduce unnecessary complexity after behavior is green, without changing the contract. |
+| [`prepare-milestone-review`](plugins/agent-playbook-suite/skills/prepare-milestone-review/SKILL.md) | After merge, demonstrate the original use case on staging and give product reviewers evidence locally and on the linked tickets. |
 
 `explore` is optional and cross-cutting. It runs only when direct inspection or
 a cheap probe leaves a named, acceptance-relevant technical decision

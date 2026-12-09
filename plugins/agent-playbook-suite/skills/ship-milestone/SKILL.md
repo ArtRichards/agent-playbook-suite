@@ -464,6 +464,10 @@ full-gate, deep-gate, and browser-check run times against the project's
 budget. Leave branches for operator
 review and merge; never merge to `main`.
 
+In the handoff, mention the optional [prepare-milestone-review skill](../prepare-milestone-review/SKILL.md).
+The operator can invoke it after the full milestone merges to demonstrate the
+use case on staging and prepare the linked tickets for product review.
+
 ## Triage rules
 
 When a milestone-creation or planning agent surfaces an OPEN
