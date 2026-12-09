@@ -17,19 +17,19 @@ milestone and the relevant use case or decision.
 
 ## Try it on staging
 
-Give the clickable staging entry, reviewer role, flag and repeatable setup.
-List the shortest actions and expected results. Include the target branch,
-integrated commit, tested deployment/build, source of deployment evidence
-and capture date. Label partial or local results explicitly.
+Link the successful post-merge deployment and identify the integrated `main`
+revision and deployed revision. Give the usual staging entry point if known,
+the shortest reviewer actions and expected results. Include relevant roles
+or flags already documented by the project.
 
 ## Evidence
 
 Group screenshots or command/API transcripts by finding. Caption each with
-the action taken and the visible result. Document any failed check or gap.
+the capture environment, build, date, action and visible result. Document any failed check or gap.
 
 ## Ticket handoff
 
-| Ticket and findings | Staging result | Comment and evidence references | Verified state or pending action |
+| Ticket and findings | Deployment reference and result | Comment and evidence references | Verified state or pending action |
 |---|---|---|---|
 
 For an interrupted publication, keep the known remote IDs so a rerun can

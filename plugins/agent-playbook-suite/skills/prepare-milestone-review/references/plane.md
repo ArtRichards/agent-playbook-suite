@@ -19,9 +19,9 @@ the owner. If a mapping is ambiguous, record the gap.
    files pending until a reviewer can open them. Verify each attachment
    belongs to the intended item and matches the captured evidence.
 3. Create or update the skill's own `workitem_comment` with the finding,
-   impact, rationale, reviewer steps, clickable staging URL and evidence.
+   impact, rationale, reviewer steps, confirmed deployment, staging entry point if known, and evidence.
    Escape text for Plane's HTML comment field. Retrieve the saved comment,
-   check the links and record the comment ID or permalink locally.
+   check the published evidence links and record the comment ID or permalink locally.
 4. Re-read the work item. If still eligible, call `workitem.update` with
    the resolved project ID, work item ID and `state` UUID as the only
    changed field. Retrieve the item and record the confirmed state. If

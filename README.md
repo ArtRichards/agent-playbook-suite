@@ -71,13 +71,14 @@ complete or work shaped around the implementation instead of that user.
 
 ## Prepare a milestone for product review
 
-After the full milestone merges to its target branch, ask to run
-`prepare-milestone-review <milestone>`. It uses the project’s feedback tool or
-folder when available, replays the reported task on staging, and saves a
-captioned review record under the project's `reviews/` directory. For each
-linked ticket, it publishes the evidence and moves the ticket to Under Review
-once a reviewer can open staging and repeat the check. Projects without a
-tracker still get the local record. Rerun the skill to finish a pending handoff.
+After the full milestone merges to `main`, ask to run
+`prepare-milestone-review <milestone>`. It checks the existing deployment run
+and assumes the normal deploy goes to staging and reviewers already have access.
+It uses the project's feedback tool or folder when available and saves the
+original use case, captioned evidence and reviewer steps under `reviews/`.
+After confirming deployment it publishes the evidence to each linked ticket
+and moves ready tickets to Under Review for the reviewer's staging walkthrough.
+Projects without a tracker still get the local record.
 
 ## Install The Runtime CLI
 

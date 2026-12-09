@@ -40,6 +40,9 @@ They confirmed that Under Review means a person can click through on staging
 and requested use of the project's feedback tool or folder when available.
 The skill owns the local review record, screenshots and per-ticket handoff.
 Shipping retains responsibility for the branch stack and archive closeout.
+The operator clarified that the ordinary deployment goes to staging and the
+reviewer has access. Confirm the successful deployment after merge to main.
+The reviewer performs the staging walkthrough.
 
 A disposable two-session feedback project exercised repeated finding IDs,
 browser capture, a ticket with an interrupted handoff, a second ticket with a

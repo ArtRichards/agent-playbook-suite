@@ -57,7 +57,7 @@ The suite provides nine workflow skills plus `docs`. `use-cases` is optional,
 [`explore`](https://github.com/ArtRichards/agent-playbook-suite/tree/main/plugins/agent-playbook-suite/skills/explore)
 is an optional cross-cutting capability for the cases where the technical route
 is genuinely uncertain. After merge, the optional `prepare-milestone-review`
-skill replays the feedback on staging and prepares the linked tickets for review.
+skill checks deployment from main and prepares the linked tickets for a staging walkthrough.
 
 **1. Start the project once with `project-foundation`.** The agent inspects the repo, then proposes drafts for the charter, scope, architecture, milestone plan, and test strategy. Risk defaults to Standard; the agent asks before classifying work as High. The output is a docs tree plus new agent context, an additions file when existing instructions are protected, or confirmation that the context is complete. Five living docs track status, foundation progress, risks, engineering follow-ups, and feedback.
 
