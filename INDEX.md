@@ -1,5 +1,5 @@
 <!-- docs:generated start -->
-_Generated 2026-12-09. 14 docs active, 0 archived._
+_Generated 2026-12-13. 14 docs active, 0 archived._
 
 ## Project — agent-playbook-suite
 

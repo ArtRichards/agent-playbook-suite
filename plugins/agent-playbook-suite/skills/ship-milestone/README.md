@@ -11,8 +11,8 @@ semantic branch stack and finishes with an explicit docs-cli archive plan.
 Each sub-agent starts with a clean context, builds understanding from artifacts
 on disk, and returns a structured report; the conductor's job is triage, not
 implementation. In Claude Code, run the conductor itself on the `fable` alias
-(currently Claude Fable 5.2); in Codex, run it on `gpt-6.2-astra` (GPT-6.2 Astra).
-For GPT-family sub-agents, use Codex `gpt-6.2-astra` with `xhigh` reasoning when
+(currently Claude Fable 5.2); in Codex, run it on `gpt-6.3-astra` (GPT-6.3 Astra).
+For GPT-family sub-agents, use Codex `gpt-6.3-astra` with `xhigh` reasoning when
 available. For Claude-family sub-agents, use the Claude Code `opus` alias with
 `xhigh`; the alias tracks the newest supported Opus model, currently Claude
 Opus 5.5. Record any host or account model substitution instead of claiming

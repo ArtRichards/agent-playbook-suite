@@ -98,7 +98,7 @@ audit, simplify, or edit project code or docs. It only:
 - runs read-only end-of-run verification.
 
 Every heavyweight unit is a **fresh high-capability sub-agent**. For creation,
-planning, implementation, and simplification, prefer Codex `gpt-6.2-astra`
+planning, implementation, and simplification, prefer Codex `gpt-6.3-astra`
 `xhigh` or Claude Code's newest `opus` alias at `xhigh`. Record any effective
 substitution. Fresh agents rebuild from branch artifacts; reviewers follow the
 linked protocol and never fill a missing technical provider slot with a
@@ -106,7 +106,7 @@ same-provider substitute; only the product-use slot may fall back from GPT to
 Claude.
 
 Run the conductor on Claude Code's `fable` alias (currently Claude Fable 5.2)
-or Codex `gpt-6.2-astra`, with high reasoning for triage.
+or Codex `gpt-6.3-astra`, with high reasoning for triage.
 
 ## The steps
 
